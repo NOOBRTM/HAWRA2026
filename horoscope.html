@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+<style>
+:root { 
+    --melody-pink: #FFB6C1; 
+    --melody-dark-pink: #FF69B4; 
+    --melody-light-pink: #FFF0F5; 
+    --melody-text: #5C3A4D; 
+    --melody-gold: #FFD700;
+    --melody-purple: #DDA0DD;
+    --melody-blue: #87CEEB;
+    --font-main: 'Cairo', sans-serif; 
+    --shadow-cute: 0 10px 25px rgba(255, 105, 180, 0.3);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
+body, html { width: 100%; height: 100%; overflow-y: auto; overflow-x: hidden; font-family: var(--font-main); background: transparent; color: var(--melody-text); scroll-behavior: smooth; }
+
+::-webkit-scrollbar { width: 10px; }
+::-webkit-scrollbar-track { background: #FFF0F5; }
+::-webkit-scrollbar-thumb { background: var(--melody-pink); border-radius: 10px; }
+::-webkit-scrollbar-thumb:hover { background: var(--melody-dark-pink); }
+
+.scroll-wrapper { width: 100%; min-height: 100%; display: flex; flex-direction: column; align-items: center; padding: 20px; padding-bottom: 80px; position: relative; z-index: 10; }
+
+/* نجوم الخلفية */
+.stars-bg { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+.star { position: absolute; background: #fff; border-radius: 50%; animation: twinkle 2s infinite alternate; }
+@keyframes twinkle { 0% { opacity: 0.3; transform: scale(1); } 100% { opacity: 1; transform: scale(1.5); } }
+
+/* العنوان */
+.header-title { text-align: center; margin-top: 10px; margin-bottom: 20px; z-index: 10; animation: bounceIn 0.8s; }
+@keyframes bounceIn { 0% { transform: scale(0.5); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+.header-title h1 { font-size: 2.2rem; color: var(--melody-dark-pink); text-shadow: 2px 2px 0px #fff, 0 0 20px rgba(255,105,180,0.5); background: rgba(255, 255, 255, 0.9); display: inline-block; padding: 10px 40px; border-radius: 30px; border: 3px dashed var(--melody-pink); animation: floatSoft 4s ease-in-out infinite; }
+@keyframes floatSoft { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+.header-title p { font-size: 1.1rem; color: var(--melody-text); margin-top: 15px; font-weight: bold; background: rgba(255,255,255,0.8); padding: 5px 15px; border-radius: 10px; display: inline-block;}
+
+/* شريط التنقل */
+.tabs-container { display: flex; gap: 10px; margin-bottom: 30px; background: rgba(255,255,255,0.9); padding: 10px; border-radius: 25px; border: 3px solid var(--melody-pink); z-index: 100; flex-wrap: wrap; justify-content: center; box-shadow: var(--shadow-cute); }
+.tab-btn { background: #fff; border: 2px solid var(--melody-pink); color: var(--melody-text); padding: 10px 20px; border-radius: 20px; font-weight: 900; font-family: var(--font-main); cursor: pointer; transition: 0.3s; font-size: 0.9rem; }
+.tab-btn.active { background: var(--melody-dark-pink); color: #fff; transform: scale(1.05); box-shadow: 0 5px 15px rgba(255,105,180,0.5); }
+.tab-btn:hover { transform: scale(1.05); }
+
+/* الحاويات */
+.game-container { width: 100%; max-width: 900px; display: flex; flex-direction: column; align-items: center; margin-bottom: 40px; min-height: 400px; }
+.hidden { display: none !important; }
+
+/* =========================================
+   اللعبة 1: 12 برج
+   ========================================= */
+.zodiac-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 15px; width: 100%; }
+.zodiac-card { background: #fff; border: 3px solid var(--melody-pink); border-radius: 20px; padding: 15px; text-align: center; cursor: pointer; transition: 0.3s; box-shadow: var(--shadow-cute); }
+.zodiac-card:hover { transform: translateY(-5px) scale(1.05); border-color: var(--melody-dark-pink); box-shadow: 0 10px 20px rgba(255,105,180,0.4); }
+.zodiac-card .zodiac-icon { font-size: 2.5rem; margin-bottom: 5px; }
+.zodiac-card h4 { color: var(--melody-dark-pink); font-size: 1rem; }
+.zodiac-result { background: #fff; border: 3px solid var(--melody-pink); border-radius: 20px; padding: 30px; text-align: center; max-width: 500px; width: 100%; margin-top: 20px; box-shadow: var(--shadow-cute); display: none; }
+.zodiac-result h3 { color: var(--melody-dark-pink); margin-bottom: 15px; font-size: 1.5rem; }
+.zodiac-result p { font-size: 1.1rem; line-height: 1.8; color: var(--melody-text); }
+
+/* =========================================
+   اللعبة 2: عجلة الأبراج
+   ========================================= */
+.wheel-zodiac-container { display: flex; flex-direction: column; align-items: center; gap: 20px; }
+.wheel-zodiac { width: 200px; height: 200px; border-radius: 50%; background: conic-gradient(var(--melody-pink), var(--melody-dark-pink), var(--melody-purple), var(--melody-blue), var(--melody-pink)); border: 5px solid #fff; box-shadow: 0 0 30px var(--melody-dark-pink); position: relative; transition: transform 2s cubic-bezier(0.17, 0.67, 0.12, 0.99); }
+.wheel-zodiac::after { content: '🔮'; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 3rem; }
+.spin-zodiac-btn { background: var(--melody-dark-pink); color: #fff; border: none; padding: 15px 40px; border-radius: 30px; font-weight: bold; cursor: pointer; font-family: var(--font-main); font-size: 1.2rem; transition: 0.3s; }
+.spin-zodiac-btn:hover { transform: scale(1.05); background: #FF1493; }
+.zodiac-wheel-result { font-size: 1.5rem; font-weight: bold; color: var(--melody-dark-pink); background: #fff; padding: 20px 40px; border-radius: 20px; border: 3px dashed var(--melody-pink); display: none; }
+
+/* =========================================
+   اللعبة 3: توافق الأبراج
+   ========================================= */
+.compatibility-container { display: flex; flex-direction: column; align-items: center; gap: 20px; background: #fff; padding: 30px; border-radius: 25px; border: 4px solid var(--melody-pink); box-shadow: var(--shadow-cute); width: 100%; max-width: 500px; }
+.compatibility-selects { display: flex; gap: 15px; width: 100%; }
+.compatibility-selects select { flex: 1; padding: 15px; border: 3px solid var(--melody-pink); border-radius: 15px; font-family: var(--font-main); font-size: 1rem; color: var(--melody-text); outline: none; background: #FFF0F5; }
+.compatibility-btn { background: var(--melody-dark-pink); color: #fff; border: none; padding: 15px 40px; border-radius: 30px; font-weight: bold; cursor: pointer; font-family: var(--font-main); font-size: 1.2rem; transition: 0.3s; }
+.compatibility-btn:hover { transform: scale(1.05); }
+.compatibility-result { font-size: 1.5rem; font-weight: bold; color: var(--melody-dark-pink); text-align: center; display: none; }
+
+/* =========================================
+   اللعبة 4: برجك حسب التاريخ
+   ========================================= */
+.birthday-container { display: flex; flex-direction: column; align-items: center; gap: 20px; background: #fff; padding: 30px; border-radius: 25px; border: 4px solid var(--melody-pink); box-shadow: var(--shadow-cute); width: 100%; max-width: 500px; }
+.birthday-input { display: flex; gap: 10px; }
+.birthday-input input { width: 80px; height: 60px; text-align: center; border: 3px solid var(--melody-pink); border-radius: 15px; font-family: var(--font-main); font-size: 1.2rem; color: var(--melody-dark-pink); font-weight: bold; outline: none; }
+.birthday-btn { background: var(--melody-dark-pink); color: #fff; border: none; padding: 15px 40px; border-radius: 30px; font-weight: bold; cursor: pointer; font-family: var(--font-main); font-size: 1.2rem; transition: 0.3s; }
+.birthday-btn:hover { transform: scale(1.05); }
+.birthday-result { font-size: 1.3rem; font-weight: bold; color: var(--melody-dark-pink); text-align: center; display: none; }
+
+/* النافذة المنبثقة */
+.modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(255, 240, 245, 0.95); backdrop-filter: blur(5px); z-index: 2000; display: none; justify-content: center; align-items: center; padding: 20px; }
+.modal-content { background: #fff; border: 4px solid var(--melody-dark-pink); border-radius: 25px; padding: 30px; max-width: 500px; width: 100%; text-align: center; position: relative; box-shadow: 0 15px 35px rgba(255,105,180,0.3); animation: popIn 0.4s; }
+@keyframes popIn { 0% { transform: scale(0.8); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+.modal-content h3 { color: var(--melody-dark-pink); margin-bottom: 15px; font-size: 1.5rem; }
+.modal-content p { font-size: 1.2rem; line-height: 1.8; color: var(--melody-text); margin-bottom: 20px; font-weight: bold; }
+.close-modal { position: absolute; top: 10px; left: 10px; background: var(--melody-pink); border: none; color: #fff; width: 35px; height: 35px; border-radius: 50%; cursor: pointer; font-weight: bold; font-size: 1.2rem; }
+
+@media (max-width: 768px) {
+    .header-title h1 { font-size: 1.6rem; }
+    .compatibility-selects { flex-direction: column; }
+    .zodiac-grid { grid-template-columns: repeat(3, 1fr); }
+}
+</style>
+</head>
+<body>
+
+<!-- نجوم الخلفية -->
+<div class="stars-bg" id="stars-bg"></div>
+
+<div class="scroll-wrapper">
+    <div class="header-title">
+        <h1>♈ غرفة الأبراج ♈</h1>
+        <p>اكتشفي برجك وتوقعاتك!</p>
+    </div>
+
+    <div class="tabs-container">
+        <button class="tab-btn active" onclick="switchTab(1)">♈ الأبراج</button>
+        <button class="tab-btn" onclick="switchTab(2)">🎡 عجلة الأبراج</button>
+        <button class="tab-btn" onclick="switchTab(3)">💞 التوافق</button>
+        <button class="tab-btn" onclick="switchTab(4)">🎂 برجك</button>
+    </div>
+
+    <!-- اللعبة 1: 12 برج -->
+    <div id="game1" class="game-container">
+        <div class="zodiac-grid" id="zodiac-grid"></div>
+        <div class="zodiac-result" id="zodiac-result">
+            <h3 id="zodiac-result-title"></h3>
+            <p id="zodiac-result-text"></p>
+        </div>
+    </div>
+
+    <!-- اللعبة 2: عجلة الأبراج -->
+    <div id="game2" class="game-container hidden">
+        <div class="wheel-zodiac-container">
+            <div class="wheel-zodiac" id="wheel-zodiac"></div>
+            <button class="spin-zodiac-btn" onclick="spinZodiac()">🎡 دوري العجلة</button>
+            <div class="zodiac-wheel-result" id="zodiac-wheel-result"></div>
+        </div>
+    </div>
+
+    <!-- اللعبة 3: التوافق -->
+    <div id="game3" class="game-container hidden">
+        <div class="compatibility-container">
+            <div class="compatibility-selects">
+                <select id="sign1"></select>
+                <select id="sign2"></select>
+            </div>
+            <button class="compatibility-btn" onclick="checkCompatibility()">💞 احسبي التوافق</button>
+            <div class="compatibility-result" id="compatibility-result"></div>
+        </div>
+    </div>
+
+    <!-- اللعبة 4: برجك حسب التاريخ -->
+    <div id="game4" class="game-container hidden">
+        <div class="birthday-container">
+            <p style="font-weight: bold; font-size: 1.1rem;">اكتبي تاريخ ميلادك:</p>
+            <div class="birthday-input">
+                <input type="number" id="birth-day" placeholder="يوم" min="1" max="31">
+                <input type="number" id="birth-month" placeholder="شهر" min="1" max="12">
+            </div>
+            <button class="birthday-btn" onclick="findZodiacByDate()">🎂 اكتشفي برجك</button>
+            <div class="birthday-result" id="birthday-result"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+// =========================================
+// نجوم الخلفية
+// =========================================
+function generateStars() {
+    const container = document.getElementById('stars-bg');
+    for (let i = 0; i < 50; i++) {
+        const star = document.createElement('div');
+        star.className = 'star';
+        star.style.left = Math.random() * 100 + 'vw';
+        star.style.top = Math.random() * 100 + 'vh';
+        const size = Math.random() * 3 + 1;
+        star.style.width = size + 'px';
+        star.style.height = size + 'px';
+        star.style.animationDelay = Math.random() * 2 + 's';
+        container.appendChild(star);
+    }
+}
+
+// =========================================
+// إدارة التبويبات
+// =========================================
+function switchTab(tabNum) {
+    document.querySelectorAll('.tab-btn').forEach((btn, index) => {
+        btn.classList.toggle('active', index === tabNum - 1);
+    });
+    for (let i = 1; i <= 4; i++) {
+        document.getElementById(`game${i}`).classList.toggle('hidden', i !== tabNum);
+    }
+    if (tabNum === 3) initCompatibility();
+}
+
+// =========================================
+// بيانات الأبراج
+// =========================================
+const zodiacSigns = [
+    { name: 'الحمل', icon: '♈', date: '21 مارس - 19 أبريل', element: 'نار', prediction: 'يومك مليان طاقة وحماس. راح تنجزين أشياء كثيرة. انتبهي من التسرع في القرارات.' },
+    { name: 'الثور', icon: '♉', date: '20 أبريل - 20 مايو', element: 'أرض', prediction: 'يوم هادئ ومستقر. راح تحصلين على فرصة لترتيب أمورك. استمتعي باللحظة.' },
+    { name: 'الجوزاء', icon: '♊', date: '21 مايو - 20 يونيو', element: 'هواء', prediction: 'يومك مليان تواصل اجتماعي. أخبار حلوة راح توصلك. جربي شي جديد.' },
+    { name: 'السرطان', icon: '♋', date: '21 يونيو - 22 يوليو', element: 'ماء', prediction: 'يوم عاطفي. راح تحسي بحب وعطف من الناس اللي حولك. عبر عن مشاعرك.' },
+    { name: 'الأسد', icon: '♌', date: '23 يوليو - 22 أغسطس', element: 'نار', prediction: 'يومك مشرق. أنتِ في مركز الاهتمام. راح تحصلين على إعجاب وتقدير.' },
+    { name: 'العذراء', icon: '♍', date: '23 أغسطس - 22 سبتمبر', element: 'أرض', prediction: 'يومك عملي ومنظم. راح تنجزين مهامك بدقة. اهتمي بصحتك.' },
+    { name: 'الميزان', icon: '♎', date: '23 سبتمبر - 22 أكتوبر', element: 'هواء', prediction: 'يومك متوازن. راح تحلين خلافات. علاقاتك راح تكون أحلى.' },
+    { name: 'العقرب', icon: '♏', date: '23 أكتوبر - 21 نوفمبر', element: 'ماء', prediction: 'يومك غامض. راح تكتشفين أسرار. ثقي بحدسك.' },
+    { name: 'القوس', icon: '♐', date: '22 نوفمبر - 21 ديسمبر', element: 'نار', prediction: 'يومك مليان مغامرات. راح تسافرين أو تكتشفين شي جديد. تفائلي.' },
+    { name: 'الجدي', icon: '♑', date: '22 ديسمبر - 19 يناير', element: 'أرض', prediction: 'يومك جدي وعملي. راح تحققين خطوة نحو أهدافك. استمري.' },
+    { name: 'الدلو', icon: '♒', date: '20 يناير - 18 فبراير', element: 'هواء', prediction: 'يومك إبداعي. راح تفكرين بأفكار جديدة. شاركيها مع الآخرين.' },
+    { name: 'الحوت', icon: '♓', date: '19 فبراير - 20 مارس', element: 'ماء', prediction: 'يومك حالم. راح تشوفين أشياء جميلة. استمعي لموسيقى تريح قلبك.' }
+];
+
+// =========================================
+// اللعبة 1: 12 برج
+// =========================================
+function initZodiacGrid() {
+    const grid = document.getElementById('zodiac-grid');
+    grid.innerHTML = '';
+    zodiacSigns.forEach(sign => {
+        const card = document.createElement('div');
+        card.className = 'zodiac-card';
+        card.onclick = () => showZodiacPrediction(sign);
+        card.innerHTML = `
+            <div class="zodiac-icon">${sign.icon}</div>
+            <h4>${sign.name}</h4>
+        `;
+        grid.appendChild(card);
+    });
+}
+
+function showZodiacPrediction(sign) {
+    document.getElementById('zodiac-result-title').innerText = `${sign.icon} برج ${sign.name} ${sign.icon}`;
+    document.getElementById('zodiac-result-text').innerText = `📅 ${sign.date} | 🌟 العنصر: ${sign.element}\n\n🔮 توقع اليوم: ${sign.prediction}`;
+    document.getElementById('zodiac-result').style.display = 'block';
+    confetti({ particleCount: 80, spread: 60, origin: { y: 0.6 }, colors: ['#FFB6C1', '#FF69B4', '#FFD700'] });
+}
+
+// =========================================
+// اللعبة 2: عجلة الأبراج
+// =========================================
+function spinZodiac() {
+    const wheel = document.getElementById('wheel-zodiac');
+    const resultDiv = document.getElementById('zodiac-wheel-result');
+    const randomIndex = Math.floor(Math.random() * zodiacSigns.length);
+    const randomSign = zodiacSigns[randomIndex];
+    
+    const rotation = 360 * 5 + (randomIndex * (360 / 12));
+    wheel.style.transform = `rotate(${rotation}deg)`;
+    
+    setTimeout(() => {
+        resultDiv.innerText = `${randomSign.icon} برج ${randomSign.name}! ${randomSign.prediction}`;
+        resultDiv.style.display = 'block';
+        confetti({ particleCount: 100, spread: 80, origin: { y: 0.6 } });
+    }, 2000);
+}
+
+// =========================================
+// اللعبة 3: التوافق
+// =========================================
+function initCompatibility() {
+    const select1 = document.getElementById('sign1');
+    const select2 = document.getElementById('sign2');
+    
+    if (select1.options.length > 0) return; // تم التهيئة مسبقاً
+    
+    zodiacSigns.forEach(sign => {
+        const option1 = document.createElement('option');
+        option1.value = sign.name;
+        option1.innerText = sign.name;
+        select1.appendChild(option1);
+        
+        const option2 = document.createElement('option');
+        option2.value = sign.name;
+        option2.innerText = sign.name;
+        select2.appendChild(option2);
+    });
+}
+
+function checkCompatibility() {
+    const sign1 = document.getElementById('sign1').value;
+    const sign2 = document.getElementById('sign2').value;
+    const resultDiv = document.getElementById('compatibility-result');
+    
+    if (sign1 === sign2) {
+        resultDiv.innerText = `💞 نفس البرج! التوافق 100%! أنتِ تفهمين بعض بشكل كامل.`;
+    } else {
+        const compatibility = Math.floor(Math.random() * 60) + 40;
+        let message = '';
+        if (compatibility > 80) message = 'توافق ممتاز! علاقة ناجحة ومليانة حب.';
+        else if (compatibility > 60) message = 'توافق جيد. تحتاج شوية تفاهم وتضحية.';
+        else message = 'توافق متوسط. تحتاج صبر وعمل على العلاقة.';
+        
+        resultDiv.innerText = `💞 التوافق بين ${sign1} و ${sign2}: ${compatibility}%\n${message}`;
+    }
+    
+    resultDiv.style.display = 'block';
+    confetti({ particleCount: 80, spread: 60, origin: { y: 0.6 }, colors: ['#FFB6C1', '#FF69B4', '#FFD700'] });
+}
+
+// =========================================
+// اللعبة 4: برجك حسب التاريخ
+// =========================================
+function findZodiacByDate() {
+    const day = parseInt(document.getElementById('birth-day').value);
+    const month = parseInt(document.getElementById('birth-month').value);
+    const resultDiv = document.getElementById('birthday-result');
+    
+    if (isNaN(day) || isNaN(month) || day < 1 || day > 31 || month < 1 || month > 12) {
+        resultDiv.innerText = 'اكتبي تاريخ صحيح! (يوم من 1-31، شهر من 1-12)';
+        resultDiv.style.display = 'block';
+        return;
+    }
+    
+    let sign = '';
+    if ((month === 3 && day >= 21) || (month === 4 && day <= 19)) sign = 'الحمل';
+    else if ((month === 4 && day >= 20) || (month === 5 && day <= 20)) sign = 'الثور';
+    else if ((month === 5 && day >= 21) || (month === 6 && day <= 20)) sign = 'الجوزاء';
+    else if ((month === 6 && day >= 21) || (month === 7 && day <= 22)) sign = 'السرطان';
+    else if ((month === 7 && day >= 23) || (month === 8 && day <= 22)) sign = 'الأسد';
+    else if ((month === 8 && day >= 23) || (month === 9 && day <= 22)) sign = 'العذراء';
+    else if ((month === 9 && day >= 23) || (month === 10 && day <= 22)) sign = 'الميزان';
+    else if ((month === 10 && day >= 23) || (month === 11 && day <= 21)) sign = 'العقرب';
+    else if ((month === 11 && day >= 22) || (month === 12 && day <= 21)) sign = 'القوس';
+    else if ((month === 12 && day >= 22) || (month === 1 && day <= 19)) sign = 'الجدي';
+    else if ((month === 1 && day >= 20) || (month === 2 && day <= 18)) sign = 'الدلو';
+    else sign = 'الحوت';
+    
+    const signData = zodiacSigns.find(s => s.name === sign);
+    resultDiv.innerText = `🎂 برجك هو: ${signData.icon} ${signData.name}\n${signData.prediction}`;
+    resultDiv.style.display = 'block';
+    confetti({ particleCount: 100, spread: 80, origin: { y: 0.6 } });
+}
+
+// =========================================
+// إغلاق النافذة
+// =========================================
+function closeModal() {
+    document.getElementById('secret-modal').style.display = 'none';
+}
+
+window.addEventListener('click', (e) => {
+    const modal = document.getElementById('secret-modal');
+    if (e.target === modal) {
+        closeModal();
+    }
+});
+
+// بدء التوليد
+window.onload = () => {
+    generateStars();
+    initZodiacGrid();
+};
+</script>
+</body>
+</html>

@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+<style>
+:root { 
+    --melody-pink: #FFB6C1; --melody-dark-pink: #FF69B4; --melody-light-pink: #FFF0F5; 
+    --melody-text: #5C3A4D; --melody-gold: #FFD700; --melody-purple: #DDA0DD; 
+    --melody-blue: #87CEEB; --melody-green: #90EE90;
+    --font-main: 'Cairo', sans-serif; --shadow-cute: 0 10px 25px rgba(255, 105, 180, 0.3); 
+}
+* { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
+body, html { width: 100%; height: 100%; overflow-y: auto; overflow-x: hidden; font-family: var(--font-main); background: transparent; color: var(--melody-text); scroll-behavior: smooth; }
+::-webkit-scrollbar { width: 10px; }
+::-webkit-scrollbar-track { background: #FFF0F5; }
+::-webkit-scrollbar-thumb { background: var(--melody-pink); border-radius: 10px; }
+::-webkit-scrollbar-thumb:hover { background: var(--melody-dark-pink); }
+.scroll-wrapper { width: 100%; min-height: 100%; display: flex; flex-direction: column; align-items: center; padding: 20px; padding-bottom: 80px; position: relative; z-index: 10; }
+.header-title { text-align: center; margin-top: 10px; margin-bottom: 20px; z-index: 10; animation: bounceIn 0.8s; }
+@keyframes bounceIn { 0% { transform: scale(0.5); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+.header-title h1 { font-size: 2.2rem; color: var(--melody-dark-pink); text-shadow: 2px 2px 0px #fff, 0 0 20px rgba(255,105,180,0.5); background: rgba(255, 255, 255, 0.9); display: inline-block; padding: 10px 40px; border-radius: 30px; border: 3px dashed var(--melody-pink); animation: floatSoft 4s ease-in-out infinite; }
+@keyframes floatSoft { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+.header-title p { font-size: 1.1rem; color: var(--melody-text); margin-top: 15px; font-weight: bold; background: rgba(255,255,255,0.8); padding: 5px 15px; border-radius: 10px; display: inline-block;}
+
+.bags-container { background: linear-gradient(135deg, #FFF0F5, #FFB6C1); border: 4px solid var(--melody-dark-pink); border-radius: 25px; padding: 30px 20px; width: 100%; max-width: 1000px; box-shadow: var(--shadow-cute); display: flex; flex-direction: column; align-items: center; min-height: 700px; }
+.bag-display { width: 350px; height: 350px; background: #fff; border: 4px solid var(--melody-pink); border-radius: 25px; display: flex; justify-content: center; align-items: center; margin-bottom: 20px; box-shadow: var(--shadow-cute); position: relative; overflow: hidden; }
+.bag-svg { width: 100%; height: 100%; }
+.tabs-container { display: flex; gap: 10px; margin-bottom: 20px; background: rgba(255,255,255,0.9); padding: 10px; border-radius: 25px; border: 3px solid var(--melody-pink); z-index: 100; flex-wrap: wrap; justify-content: center; box-shadow: var(--shadow-cute); }
+.tab-btn { background: #fff; border: 2px solid var(--melody-pink); color: var(--melody-text); padding: 10px 20px; border-radius: 20px; font-weight: 900; font-family: var(--font-main); cursor: pointer; transition: 0.3s; font-size: 0.9rem; }
+.tab-btn.active { background: var(--melody-dark-pink); color: #fff; transform: scale(1.05); box-shadow: 0 5px 15px rgba(255,105,180,0.5); }
+.tab-btn:hover { transform: scale(1.05); }
+.options-panel { display: none; grid-template-columns: repeat(auto-fit, minmax(80px, 1fr)); gap: 15px; width: 100%; max-width: 700px; margin-bottom: 20px; }
+.options-panel.active { display: grid; }
+.option-btn { background: #fff; border: 3px solid var(--melody-pink); border-radius: 15px; padding: 15px; display: flex; flex-direction: column; align-items: center; gap: 5px; cursor: pointer; transition: 0.3s; box-shadow: 0 5px 10px rgba(0,0,0,0.05); }
+.option-btn:hover { background: var(--melody-light-pink); transform: scale(1.05); }
+.option-btn.selected { background: var(--melody-green); border-color: #228B22; }
+.option-icon { font-size: 2rem; }
+.option-btn span { font-size: 0.8rem; font-weight: bold; color: var(--melody-text); }
+.color-swatch { width: 40px; height: 40px; border-radius: 50%; cursor: pointer; border: 3px solid #fff; box-shadow: 0 2px 5px rgba(0,0,0,0.2); transition: 0.2s; }
+.color-swatch:hover { transform: scale(1.2); }
+.color-swatch.active { border-color: var(--melody-dark-pink); transform: scale(1.2); box-shadow: 0 0 10px var(--melody-dark-pink); }
+.action-btn { background: var(--melody-dark-pink); color: #fff; border: none; padding: 15px 40px; border-radius: 30px; font-weight: bold; cursor: pointer; font-family: var(--font-main); font-size: 1.2rem; transition: 0.3s; box-shadow: 0 5px 15px rgba(255,105,180,0.4); }
+.action-btn:hover { background: #FF1493; transform: scale(1.05); }
+.result-text { font-size: 1.2rem; font-weight: bold; color: var(--melody-dark-pink); margin-top: 20px; min-height: 50px; text-align: center; }
+@media (max-width: 768px) { .header-title h1 { font-size: 1.6rem; } .bag-display { width: 280px; height: 280px; } }
+</style>
+</head>
+<body>
+
+<div class="scroll-wrapper">
+    <div class="header-title">
+        <h1>👜 غرفة الحقائب 👜</h1>
+        <p>استوديو تصميم الحقائب</p>
+    </div>
+
+    <div class="bags-container">
+        <div class="bag-display">
+            <svg class="bag-svg" viewBox="0 0 400 350" id="bag-svg">
+                <defs>
+                    <radialGradient id="bagGrad" cx="50%" cy="50%" r="50%">
+                        <stop offset="0%" stop-color="#FFFFFF" />
+                        <stop offset="100%" stop-color="#FFB6C1" />
+                    </radialGradient>
+                </defs>
+                <!-- جسم الحقيبة -->
+                <rect id="bag-body" x="80" y="150" width="240" height="160" rx="20" fill="#FF69B4" stroke="#FF1493" stroke-width="4" />
+                <!-- الحزام -->
+                <path id="bag-strap" d="M 120 150 Q 120 50 200 50 Q 280 50 280 150" fill="none" stroke="#FF69B4" stroke-width="15" stroke-linecap="round" />
+                <!-- السحاب -->
+                <line id="bag-zip" x1="100" y1="180" x2="300" y2="180" stroke="#FFD700" stroke-width="5" />
+                <!-- الشعار -->
+                <g id="bag-logo"></g>
+                <!-- الإكسسوارات -->
+                <g id="bag-accessories"></g>
+            </svg>
+        </div>
+
+        <div class="tabs-container">
+            <button class="tab-btn active" onclick="switchTab(1)">👜 نوع</button>
+            <button class="tab-btn" onclick="switchTab(2)">🎨 لون</button>
+            <button class="tab-btn" onclick="switchTab(3)">✨ شعار</button>
+            <button class="tab-btn" onclick="switchTab(4)">💎 إكسسوار</button>
+        </div>
+
+        <div class="options-panel active" id="panel-1">
+            <div class="option-btn" onclick="changeBagType('handbag')"><div class="option-icon">👜</div><span>شنطة يد</span></div>
+            <div class="option-btn" onclick="changeBagType('backpack')"><div class="option-icon">🎒</div><span>ظهر</span></div>
+            <div class="option-btn" onclick="changeBagType('shoulder')"><div class="option-icon">👛</div><span>كتف</span></div>
+        </div>
+
+        <div class="options-panel" id="panel-2">
+            <div class="color-swatch" style="background:#FF69B4;" onclick="changeBagColor('#FF69B4')"></div>
+            <div class="color-swatch" style="background:#FF0000;" onclick="changeBagColor('#FF0000')"></div>
+            <div class="color-swatch" style="background:#FFD700;" onclick="changeBagColor('#FFD700')"></div>
+            <div class="color-swatch" style="background:#87CEEB;" onclick="changeBagColor('#87CEEB')"></div>
+            <div class="color-swatch" style="background:#90EE90;" onclick="changeBagColor('#90EE90')"></div>
+            <div class="color-swatch" style="background:#DDA0DD;" onclick="changeBagColor('#DDA0DD')"></div>
+            <div class="color-swatch" style="background:#FFFFFF;" onclick="changeBagColor('#FFFFFF')"></div>
+            <div class="color-swatch" style="background:#000000;" onclick="changeBagColor('#000000')"></div>
+        </div>
+
+        <div class="options-panel" id="panel-3">
+            <div class="option-btn" onclick="addBagLogo('star')"><div class="option-icon">⭐</div><span>نجمة</span></div>
+            <div class="option-btn" onclick="addBagLogo('heart')"><div class="option-icon">❤️</div><span>قلب</span></div>
+            <div class="option-btn" onclick="addBagLogo('flower')"><div class="option-icon">🌸</div><span>زهرة</span></div>
+            <div class="option-btn" onclick="clearBagLogo()"><div class="option-icon">❌</div><span>مسح</span></div>
+        </div>
+
+        <div class="options-panel" id="panel-4">
+            <div class="option-btn" onclick="addBagAccessory('chain')"><div class="option-icon">⛓️</div><span>سلسلة</span></div>
+            <div class="option-btn" onclick="addBagAccessory('ribbon')"><div class="option-icon">🎀</div><span>فيونكة</span></div>
+            <div class="option-btn" onclick="addBagAccessory('gem')"><div class="option-icon">💎</div><span>جوهرة</span></div>
+            <div class="option-btn" onclick="clearBagAccessories()"><div class="option-icon">❌</div><span>مسح</span></div>
+        </div>
+
+        <button class="action-btn" onclick="saveBag()">💾 احفظي التصميم</button>
+        <div class="result-text" id="result-text"></div>
+    </div>
+</div>
+
+<script>
+let currentBagType = 'handbag';
+let currentBagColor = '#FF69B4';
+let bagAccessories = [];
+
+function switchTab(tabNum) {
+    document.querySelectorAll('.tab-btn').forEach((btn, index) => {
+        btn.classList.toggle('active', index === tabNum - 1);
+    });
+    for (let i = 1; i <= 4; i++) {
+        document.getElementById(`panel-${i}`).classList.toggle('active', i === tabNum);
+    }
+}
+
+function changeBagType(type) {
+    currentBagType = type;
+    const body = document.getElementById('bag-body');
+    const strap = document.getElementById('bag-strap');
+    const zip = document.getElementById('bag-zip');
+    
+    if (type === 'handbag') {
+        body.setAttribute('x', '80');
+        body.setAttribute('y', '150');
+        body.setAttribute('width', '240');
+        body.setAttribute('height', '160');
+        body.setAttribute('rx', '20');
+        strap.setAttribute('d', 'M 120 150 Q 120 50 200 50 Q 280 50 280 150');
+        zip.setAttribute('x1', '100');
+        zip.setAttribute('y1', '180');
+        zip.setAttribute('x2', '300');
+        zip.setAttribute('y2', '180');
+    } else if (type === 'backpack') {
+        body.setAttribute('x', '100');
+        body.setAttribute('y', '120');
+        body.setAttribute('width', '200');
+        body.setAttribute('height', '200');
+        body.setAttribute('rx', '30');
+        strap.setAttribute('d', 'M 130 120 Q 130 60 200 60 Q 270 60 270 120');
+        zip.setAttribute('x1', '120');
+        zip.setAttribute('y1', '150');
+        zip.setAttribute('x2', '280');
+        zip.setAttribute('y2', '150');
+    } else if (type === 'shoulder') {
+        body.setAttribute('x', '100');
+        body.setAttribute('y', '170');
+        body.setAttribute('width', '200');
+        body.setAttribute('height', '130');
+        body.setAttribute('rx', '15');
+        strap.setAttribute('d', 'M 150 170 Q 150 80 200 80 Q 250 80 250 170');
+        zip.setAttribute('x1', '120');
+        zip.setAttribute('y1', '200');
+        zip.setAttribute('x2', '280');
+        zip.setAttribute('y2', '200');
+    }
+    confetti({ particleCount: 30, spread: 40, origin: { y: 0.6 } });
+}
+
+function changeBagColor(color) {
+    currentBagColor = color;
+    document.getElementById('bag-body').setAttribute('fill', color);
+    document.getElementById('bag-strap').setAttribute('stroke', color);
+    confetti({ particleCount: 30, spread: 40, origin: { y: 0.6 } });
+}
+
+function addBagLogo(type) {
+    const group = document.getElementById('bag-logo');
+    group.innerHTML = '';
+    
+    if (type === 'star') {
+        const star = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        star.setAttribute('d', 'M 200 200 L 210 220 L 230 220 L 215 235 L 220 255 L 200 245 L 180 255 L 185 235 L 170 220 L 190 220 Z');
+        star.setAttribute('fill', '#FFD700');
+        group.appendChild(star);
+    } else if (type === 'heart') {
+        const heart = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        heart.setAttribute('d', 'M 200 210 Q 200 190 215 190 Q 230 190 230 210 Q 230 230 215 240 Q 200 230 200 210 Z');
+        heart.setAttribute('fill', '#FF0000');
+        group.appendChild(heart);
+    } else if (type === 'flower') {
+        const flower = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        flower.setAttribute('cx', '200');
+        flower.setAttribute('cy', '220');
+        flower.setAttribute('r', '15');
+        flower.setAttribute('fill', '#FFB6C1');
+        group.appendChild(flower);
+    }
+    confetti({ particleCount: 30, spread: 40, origin: { y: 0.6 } });
+}
+
+function clearBagLogo() {
+    document.getElementById('bag-logo').innerHTML = '';
+}
+
+function addBagAccessory(type) {
+    if (bagAccessories.includes(type)) return;
+    bagAccessories.push(type);
+    updateBagAccessories();
+    confetti({ particleCount: 30, spread: 40, origin: { y: 0.6 } });
+}
+
+function clearBagAccessories() {
+    bagAccessories = [];
+    updateBagAccessories();
+}
+
+function updateBagAccessories() {
+    const group = document.getElementById('bag-accessories');
+    group.innerHTML = '';
+    
+    if (bagAccessories.includes('chain')) {
+        const chain = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        chain.setAttribute('d', 'M 120 150 Q 100 100 200 80 Q 300 100 280 150');
+        chain.setAttribute('fill', 'none');
+        chain.setAttribute('stroke', '#C0C0C0');
+        chain.setAttribute('stroke-width', '4');
+        chain.setAttribute('stroke-dasharray', '8,4');
+        group.appendChild(chain);
+    }
+    
+    if (bagAccessories.includes('ribbon')) {
+        const ribbon = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        ribbon.setAttribute('d', 'M 150 50 Q 130 30 140 20 Q 160 40 170 50 Q 160 60 140 70 Q 130 60 150 50 Z');
+        ribbon.setAttribute('fill', '#FF69B4');
+        group.appendChild(ribbon);
+    }
+    
+    if (bagAccessories.includes('gem')) {
+        const gem = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        gem.setAttribute('cx', '250');
+        gem.setAttribute('cy', '250');
+        gem.setAttribute('r', '8');
+        gem.setAttribute('fill', '#E0FFFF');
+        gem.setAttribute('stroke', '#FFD700');
+        gem.setAttribute('stroke-width', '2');
+        group.appendChild(gem);
+    }
+}
+
+function saveBag() {
+    const resultText = document.getElementById('result-text');
+    const typeNames = { handbag: 'شنطة يد', backpack: 'ظهر', shoulder: 'كتف' };
+    let accText = bagAccessories.length > 0 ? ` مع ${bagAccessories.map(a => a === 'chain' ? 'سلسلة' : a === 'ribbon' ? 'فيونكة' : 'جوهرة').join(' و ')}` : '';
+    resultText.innerText = `🎉 تصميمك الجديد: ${typeNames[currentBagType]} بلون ${currentBagColor}${accText}!`;
+    confetti({ particleCount: 200, spread: 120, origin: { y: 0.6 }, colors: ['#FFB6C1', '#FFD700', '#DDA0DD'] });
+}
+</script>
+</body>
+</html>

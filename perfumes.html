@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+<style>
+:root { 
+    --melody-pink: #FFB6C1; --melody-dark-pink: #FF69B4; --melody-light-pink: #FFF0F5; 
+    --melody-text: #5C3A4D; --melody-gold: #FFD700; --melody-purple: #DDA0DD; 
+    --melody-blue: #87CEEB; --melody-green: #90EE90;
+    --font-main: 'Cairo', sans-serif; --shadow-cute: 0 10px 25px rgba(255, 105, 180, 0.3); 
+}
+* { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
+body, html { width: 100%; height: 100%; overflow-y: auto; overflow-x: hidden; font-family: var(--font-main); background: transparent; color: var(--melody-text); scroll-behavior: smooth; }
+::-webkit-scrollbar { width: 10px; }
+::-webkit-scrollbar-track { background: #FFF0F5; }
+::-webkit-scrollbar-thumb { background: var(--melody-pink); border-radius: 10px; }
+::-webkit-scrollbar-thumb:hover { background: var(--melody-dark-pink); }
+.scroll-wrapper { width: 100%; min-height: 100%; display: flex; flex-direction: column; align-items: center; padding: 20px; padding-bottom: 80px; position: relative; z-index: 10; }
+.header-title { text-align: center; margin-top: 10px; margin-bottom: 20px; z-index: 10; animation: bounceIn 0.8s; }
+@keyframes bounceIn { 0% { transform: scale(0.5); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+.header-title h1 { font-size: 2.2rem; color: var(--melody-dark-pink); text-shadow: 2px 2px 0px #fff, 0 0 20px rgba(255,105,180,0.5); background: rgba(255, 255, 255, 0.9); display: inline-block; padding: 10px 40px; border-radius: 30px; border: 3px dashed var(--melody-pink); animation: floatSoft 4s ease-in-out infinite; }
+@keyframes floatSoft { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+.header-title p { font-size: 1.1rem; color: var(--melody-text); margin-top: 15px; font-weight: bold; background: rgba(255,255,255,0.8); padding: 5px 15px; border-radius: 10px; display: inline-block;}
+.tabs-container { display: flex; gap: 10px; margin-bottom: 30px; background: rgba(255,255,255,0.9); padding: 10px; border-radius: 25px; border: 3px solid var(--melody-pink); z-index: 100; flex-wrap: wrap; justify-content: center; box-shadow: var(--shadow-cute); }
+.tab-btn { background: #fff; border: 2px solid var(--melody-pink); color: var(--melody-text); padding: 10px 20px; border-radius: 20px; font-weight: 900; font-family: var(--font-main); cursor: pointer; transition: 0.3s; font-size: 0.9rem; }
+.tab-btn.active { background: var(--melody-dark-pink); color: #fff; transform: scale(1.05); box-shadow: 0 5px 15px rgba(255,105,180,0.5); }
+.tab-btn:hover { transform: scale(1.05); }
+.game-container { width: 100%; max-width: 1000px; display: flex; flex-direction: column; align-items: center; margin-bottom: 40px; min-height: 400px; }
+.hidden { display: none !important; }
+
+/* 1. مصنع العطور */
+.factory-container { background: linear-gradient(135deg, #F5DEB3, #DEB887); border: 4px solid var(--melody-gold); border-radius: 25px; padding: 30px 20px; width: 100%; box-shadow: var(--shadow-cute); display: flex; flex-direction: column; align-items: center; min-height: 600px; }
+.factory-bottle { width: 200px; height: 300px; position: relative; margin-bottom: 20px; }
+.factory-bottle svg { width: 100%; height: 100%; filter: drop-shadow(0 10px 20px rgba(0,0,0,0.2)); }
+.ingredients-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(80px, 1fr)); gap: 15px; width: 100%; max-width: 700px; margin-bottom: 20px; }
+.ing-btn { background: #fff; border: 3px solid var(--melody-gold); border-radius: 15px; padding: 15px; display: flex; flex-direction: column; align-items: center; gap: 5px; cursor: pointer; transition: 0.3s; }
+.ing-btn:hover { background: var(--melody-light-pink); transform: scale(1.05); }
+.ing-btn.selected { background: var(--melody-green); border-color: #228B22; }
+.ing-btn .icon { font-size: 2rem; }
+.ing-btn span { font-size: 0.8rem; font-weight: bold; color: var(--melody-text); }
+.factory-action { background: var(--melody-dark-pink); color: #fff; border: none; padding: 15px 40px; border-radius: 30px; font-weight: bold; cursor: pointer; font-family: var(--font-main); font-size: 1.2rem; transition: 0.3s; box-shadow: 0 5px 15px rgba(255,105,180,0.4); }
+.factory-action:hover { background: #FF1493; transform: scale(1.05); }
+.factory-result { font-size: 1.2rem; font-weight: bold; color: var(--melody-text); margin-top: 20px; text-align: center; }
+
+/* 2. العطور الجاهزة */
+.perfumes-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 25px; width: 100%; }
+.perfume-card { background: #fff; border: 3px solid var(--melody-pink); border-radius: 20px; padding: 20px; text-align: center; cursor: pointer; transition: 0.3s; box-shadow: var(--shadow-cute); }
+.perfume-card:hover { transform: translateY(-10px) scale(1.05); border-color: var(--melody-dark-pink); box-shadow: 0 15px 30px rgba(255,105,180,0.4); }
+.perfume-card svg { width: 120px; height: 150px; margin-bottom: 10px; }
+.perfume-card h4 { color: var(--melody-dark-pink); font-size: 1.1rem; }
+
+/* 3. اختبار الرائحة */
+.smell-test-container { background: #fff; border: 4px solid var(--melody-pink); border-radius: 25px; padding: 40px; width: 100%; max-width: 700px; box-shadow: var(--shadow-cute); text-align: center; }
+.smell-question { font-size: 1.4rem; font-weight: bold; color: var(--melody-dark-pink); margin-bottom: 20px; }
+.smell-options { display: flex; gap: 20px; justify-content: center; flex-wrap: wrap; }
+.smell-btn { background: var(--melody-light-pink); border: 3px solid var(--melody-pink); padding: 20px 40px; border-radius: 20px; font-weight: bold; cursor: pointer; font-family: var(--font-main); font-size: 1.2rem; transition: 0.3s; color: var(--melody-text); }
+.smell-btn:hover { background: var(--melody-pink); color: #fff; transform: scale(1.05); }
+.smell-result { font-size: 1.3rem; font-weight: bold; color: var(--melody-dark-pink); margin-top: 20px; min-height: 50px; }
+
+@media (max-width: 768px) { .header-title h1 { font-size: 1.6rem; } }
+</style>
+</head>
+<body>
+
+<div class="scroll-wrapper">
+    <div class="header-title">
+        <h1>🌸 غرفة العطور 🌸</h1>
+        <p>اكتشفي عالم الروائح الجميلة</p>
+    </div>
+
+    <div class="tabs-container">
+        <button class="tab-btn active" onclick="switchTab(1)">🧪 مصنع العطور</button>
+        <button class="tab-btn" onclick="switchTab(2)">🌸 عطور جاهزة</button>
+        <button class="tab-btn" onclick="switchTab(3)">👃 اختبار الرائحة</button>
+    </div>
+
+    <!-- 1. مصنع العطور -->
+    <div id="game1" class="game-container">
+        <div class="factory-container">
+            <div class="factory-bottle">
+                <svg viewBox="0 0 200 300">
+                    <defs>
+                        <linearGradient id="bottleGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                            <stop offset="0%" stop-color="#FF69B4" />
+                            <stop offset="100%" stop-color="#FFB6C1" />
+                        </linearGradient>
+                    </defs>
+                    <rect x="60" y="80" width="80" height="150" rx="20" fill="url(#bottleGrad)" opacity="0.8" stroke="#FF1493" stroke-width="3" />
+                    <rect x="80" y="50" width="40" height="30" rx="10" fill="#FFD700" stroke="#FFA500" stroke-width="3" />
+                    <rect x="90" y="30" width="20" height="20" rx="5" fill="#8B4513" />
+                    <text x="100" y="160" text-anchor="middle" font-size="20" fill="#fff">عطرك</text>
+                </svg>
+            </div>
+            <div class="ingredients-grid" id="ingredients-grid"></div>
+            <button class="factory-action" id="mix-perfume-btn" onclick="mixPerfume()" disabled>🌸 اخلطي العطر</button>
+            <div class="factory-result" id="factory-result"></div>
+        </div>
+    </div>
+
+    <!-- 2. عطور جاهزة -->
+    <div id="game2" class="game-container hidden">
+        <div class="perfumes-grid" id="perfumes-grid"></div>
+    </div>
+
+    <!-- 3. اختبار الرائحة -->
+    <div id="game3" class="game-container hidden">
+        <div class="smell-test-container">
+            <div class="smell-question" id="smell-question">اضغطي على الزر عشان يطلعلك سؤال عن الروائح</div>
+            <div class="smell-options" id="smell-options"></div>
+            <div class="smell-result" id="smell-result"></div>
+            <button class="factory-action" style="margin-top: 20px;" onclick="startSmellTest()">👃 ابدئي الاختبار</button>
+        </div>
+    </div>
+</div>
+
+<script>
+let selectedIngredients = [];
+let smellScore = 0;
+
+const perfumeIngredients = [
+    { id: 'rose', name: 'ورد', icon: '🌹' },
+    { id: 'jasmine', name: 'ياسمين', icon: '🌼' },
+    { id: 'lavender', name: 'لافندر', icon: '💜' },
+    { id: 'vanilla', name: 'فانيلا', icon: '🍦' },
+    { id: 'citrus', name: 'حمضيات', icon: '🍊' },
+    { id: 'musk', name: 'مسك', icon: '🦌' },
+    { id: 'oud', name: 'عود', icon: '🪵' },
+    { id: 'sandal', name: 'صندل', icon: '🌳' }
+];
+
+const readyPerfumes = [
+    { name: 'عطر الورد', color: '#FF69B4', desc: 'رائحة وردية رومانسية تدوم طويلاً.' },
+    { name: 'عطر الياسمين', color: '#FFFF00', desc: 'رائحة ياسمين منعشة تناسب الصيف.' },
+    { name: 'عطر العود', color: '#8B4513', desc: 'رائحة عود فخمة تليق بالمناسبات.' },
+    { name: 'عطر الفانيلا', color: '#FFFACD', desc: 'رائحة فانيلا حلوة ومريحة.' },
+    { name: 'عطر المسك', color: '#DDA0DD', desc: 'رائحة مسك دافئة وجذابة.' },
+    { name: 'عطر الحمضيات', color: '#FFA500', desc: 'رائحة منعشة تنشط الحواس.' }
+];
+
+const smellQuestions = [
+    { q: 'شنو ريحة الليمون؟', options: ['حامضة', 'حلوة', 'مالحة', 'مرة'], answer: 0 },
+    { q: 'شنو ريحة الورد؟', options: ['جميلة', 'كريهة', 'مالحة', 'حامضة'], answer: 0 },
+    { q: 'شنو ريحة القهوة؟', options: ['قوية', 'خفيفة', 'مالحة', 'حامضة'], answer: 0 },
+    { q: 'شنو ريحة الفانيلا؟', options: ['حلوة', 'مالحة', 'حامضة', 'مرة'], answer: 0 },
+    { q: 'شنو ريحة البحر؟', options: ['منعشة', 'كريهة', 'حلوة', 'مالحة'], answer: 0 }
+];
+
+function switchTab(tabNum) {
+    document.querySelectorAll('.tab-btn').forEach((btn, index) => {
+        btn.classList.toggle('active', index === tabNum - 1);
+    });
+    for (let i = 1; i <= 3; i++) {
+        document.getElementById(`game${i}`).classList.toggle('hidden', i !== tabNum);
+    }
+    if (tabNum === 1) initFactory();
+    if (tabNum === 2) initReadyPerfumes();
+}
+
+function initFactory() {
+    const grid = document.getElementById('ingredients-grid');
+    if (grid.children.length > 0) return;
+    perfumeIngredients.forEach(ing => {
+        const btn = document.createElement('div');
+        btn.className = 'ing-btn';
+        btn.onclick = () => toggleIngredient(btn, ing);
+        btn.innerHTML = `<div class="icon">${ing.icon}</div><span>${ing.name}</span>`;
+        grid.appendChild(btn);
+    });
+}
+
+function toggleIngredient(btn, ing) {
+    if (btn.classList.contains('selected')) {
+        btn.classList.remove('selected');
+        selectedIngredients = selectedIngredients.filter(i => i.id !== ing.id);
+    } else {
+        btn.classList.add('selected');
+        selectedIngredients.push(ing);
+    }
+    document.getElementById('mix-perfume-btn').disabled = selectedIngredients.length < 2;
+}
+
+function mixPerfume() {
+    document.getElementById('mix-perfume-btn').disabled = true;
+    const names = selectedIngredients.map(i => i.name).join(' + ');
+    const result = document.getElementById('factory-result');
+    result.innerText = `جاري خلط عطر ${names}... 🧪`;
+    
+    setTimeout(() => {
+        result.innerText = `✨ عطرك الجديد: عطر ${names} ✨\nرائحته رهيبة، جربيه!`;
+        confetti({ particleCount: 200, spread: 120, origin: { y: 0.6 }, colors: ['#FFB6C1', '#FFD700', '#DDA0DD'] });
+    }, 2000);
+}
+
+function initReadyPerfumes() {
+    const grid = document.getElementById('perfumes-grid');
+    if (grid.children.length > 0) return;
+    readyPerfumes.forEach(perfume => {
+        const card = document.createElement('div');
+        card.className = 'perfume-card';
+        card.innerHTML = `
+            <svg viewBox="0 0 200 300">
+                <defs>
+                    <linearGradient id="grad-${perfume.name}" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" stop-color="${perfume.color}" />
+                        <stop offset="100%" stop-color="#FFFFFF" />
+                    </linearGradient>
+                </defs>
+                <rect x="60" y="80" width="80" height="150" rx="20" fill="url(#grad-${perfume.name})" opacity="0.8" stroke="${perfume.color}" stroke-width="3" />
+                <rect x="80" y="50" width="40" height="30" rx="10" fill="#FFD700" stroke="#FFA500" stroke-width="3" />
+                <rect x="90" y="30" width="20" height="20" rx="5" fill="#8B4513" />
+            </svg>
+            <h4>${perfume.name}</h4>
+        `;
+        card.onclick = () => {
+            document.getElementById('modal-title').innerText = `🌸 ${perfume.name}`;
+            document.getElementById('modal-text').innerText = perfume.desc;
+            document.getElementById('perfume-modal').style.display = 'flex';
+            confetti({ particleCount: 50, spread: 60, origin: { y: 0.6 } });
+        };
+        grid.appendChild(card);
+    });
+}
+
+function startSmellTest() {
+    smellScore = 0;
+    nextSmellQuestion(0);
+}
+
+function nextSmellQuestion(index) {
+    if (index >= smellQuestions.length) {
+        document.getElementById('smell-question').innerText = `🎉 نتيجتك: ${smellScore} من ${smellQuestions.length}`;
+        document.getElementById('smell-options').innerHTML = '';
+        document.getElementById('smell-result').innerText = smellScore >= 4 ? 'أنتِ خبيرة روائح! 👃' : 'تحتاجين تتدربين أكثر على الروائح! 😊';
+        confetti({ particleCount: 100, spread: 80, origin: { y: 0.6 } });
+        return;
+    }
+    const q = smellQuestions[index];
+    document.getElementById('smell-question').innerText = q.q;
+    const optionsDiv = document.getElementById('smell-options');
+    optionsDiv.innerHTML = '';
+    q.options.forEach((opt, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'smell-btn';
+        btn.innerText = opt;
+        btn.onclick = () => {
+            if (i === q.answer) smellScore++;
+            nextSmellQuestion(index + 1);
+        };
+        optionsDiv.appendChild(btn);
+    });
+}
+
+window.onload = () => {
+    initFactory();
+    document.body.addEventListener('click', (e) => {
+        if (e.target.classList.contains('close-modal')) {
+            document.getElementById('perfume-modal').style.display = 'none';
+        }
+    });
+};
+</script>
+
+<div class="modal-overlay" id="perfume-modal" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(255, 240, 245, 0.95); z-index: 2000; display: none; justify-content: center; align-items: center; padding: 20px;">
+    <div class="modal-content" style="background: #fff; border: 4px solid var(--melody-dark-pink); border-radius: 25px; padding: 30px; max-width: 500px; width: 100%; text-align: center; position: relative;">
+        <button class="close-modal" style="position: absolute; top: 10px; left: 10px; background: var(--melody-pink); border: none; color: #fff; width: 35px; height: 35px; border-radius: 50%; cursor: pointer; font-weight: bold; font-size: 1.2rem;">×</button>
+        <h3 id="modal-title" style="color: var(--melody-dark-pink); margin-bottom: 15px;"></h3>
+        <p id="modal-text" style="font-size: 1.2rem; line-height: 1.8; color: var(--melody-text);"></p>
+    </div>
+</div>
+</body>
+</html>

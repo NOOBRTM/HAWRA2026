@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+<style>
+:root { 
+    --melody-pink: #FFB6C1; 
+    --melody-dark-pink: #FF69B4; 
+    --melody-light-pink: #FFF0F5; 
+    --melody-text: #5C3A4D; 
+    --melody-gold: #FFD700; 
+    --melody-purple: #DDA0DD; 
+    --melody-blue: #87CEEB; 
+    --melody-green: #90EE90;
+    --font-main: 'Cairo', sans-serif; 
+    --shadow-cute: 0 10px 25px rgba(255, 105, 180, 0.3); 
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
+body, html { width: 100%; height: 100%; overflow-y: auto; overflow-x: hidden; font-family: var(--font-main); background: transparent; color: var(--melody-text); scroll-behavior: smooth; }
+
+::-webkit-scrollbar { width: 10px; }
+::-webkit-scrollbar-track { background: #FFF0F5; }
+::-webkit-scrollbar-thumb { background: var(--melody-pink); border-radius: 10px; }
+::-webkit-scrollbar-thumb:hover { background: var(--melody-dark-pink); }
+
+.scroll-wrapper { width: 100%; min-height: 100%; display: flex; flex-direction: column; align-items: center; padding: 20px; padding-bottom: 80px; position: relative; z-index: 10; }
+
+.header-title { text-align: center; margin-top: 10px; margin-bottom: 20px; z-index: 10; animation: bounceIn 0.8s; }
+@keyframes bounceIn { 0% { transform: scale(0.5); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+.header-title h1 { font-size: 2.2rem; color: var(--melody-dark-pink); text-shadow: 2px 2px 0px #fff, 0 0 20px rgba(255,105,180,0.5); background: rgba(255, 255, 255, 0.9); display: inline-block; padding: 10px 40px; border-radius: 30px; border: 3px dashed var(--melody-pink); animation: floatSoft 4s ease-in-out infinite; }
+@keyframes floatSoft { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+.header-title p { font-size: 1.1rem; color: var(--melody-text); margin-top: 15px; font-weight: bold; background: rgba(255,255,255,0.8); padding: 5px 15px; border-radius: 10px; display: inline-block;}
+
+.wardrobe-container { background: linear-gradient(135deg, #FFF0F5, #FFB6C1); border: 4px solid var(--melody-dark-pink); border-radius: 25px; padding: 30px 20px; width: 100%; max-width: 1000px; box-shadow: var(--shadow-cute); display: flex; flex-direction: column; align-items: center; min-height: 700px; }
+
+.character-display { width: 300px; height: 400px; background: #fff; border: 4px solid var(--melody-pink); border-radius: 25px; display: flex; justify-content: center; align-items: center; margin-bottom: 20px; box-shadow: var(--shadow-cute); position: relative; overflow: hidden; }
+.character-svg { width: 100%; height: 100%; }
+
+.tabs-container { display: flex; gap: 10px; margin-bottom: 20px; background: rgba(255,255,255,0.9); padding: 10px; border-radius: 25px; border: 3px solid var(--melody-pink); z-index: 100; flex-wrap: wrap; justify-content: center; box-shadow: var(--shadow-cute); }
+.tab-btn { background: #fff; border: 2px solid var(--melody-pink); color: var(--melody-text); padding: 10px 20px; border-radius: 20px; font-weight: 900; font-family: var(--font-main); cursor: pointer; transition: 0.3s; font-size: 0.9rem; }
+.tab-btn.active { background: var(--melody-dark-pink); color: #fff; transform: scale(1.05); box-shadow: 0 5px 15px rgba(255,105,180,0.5); }
+.tab-btn:hover { transform: scale(1.05); }
+
+.options-panel { display: none; grid-template-columns: repeat(auto-fit, minmax(80px, 1fr)); gap: 15px; width: 100%; max-width: 700px; margin-bottom: 20px; }
+.options-panel.active { display: grid; }
+.option-btn { background: #fff; border: 3px solid var(--melody-pink); border-radius: 15px; padding: 15px; display: flex; flex-direction: column; align-items: center; gap: 5px; cursor: pointer; transition: 0.3s; box-shadow: 0 5px 10px rgba(0,0,0,0.05); }
+.option-btn:hover { background: var(--melody-light-pink); transform: scale(1.05); }
+.option-btn.selected { background: var(--melody-green); border-color: #228B22; }
+.option-icon { font-size: 2rem; }
+.option-btn span { font-size: 0.8rem; font-weight: bold; color: var(--melody-text); }
+
+.color-palette { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-bottom: 20px; }
+.color-swatch { width: 40px; height: 40px; border-radius: 50%; cursor: pointer; border: 3px solid #fff; box-shadow: 0 2px 5px rgba(0,0,0,0.2); transition: 0.2s; }
+.color-swatch:hover { transform: scale(1.2); }
+.color-swatch.active { border-color: var(--melody-dark-pink); transform: scale(1.2); box-shadow: 0 0 10px var(--melody-dark-pink); }
+
+.action-btn { background: var(--melody-dark-pink); color: #fff; border: none; padding: 15px 40px; border-radius: 30px; font-weight: bold; cursor: pointer; font-family: var(--font-main); font-size: 1.2rem; transition: 0.3s; box-shadow: 0 5px 15px rgba(255,105,180,0.4); }
+.action-btn:hover { background: #FF1493; transform: scale(1.05); }
+
+.result-text { font-size: 1.2rem; font-weight: bold; color: var(--melody-dark-pink); margin-top: 20px; min-height: 50px; text-align: center; }
+
+@media (max-width: 768px) {
+    .header-title h1 { font-size: 1.6rem; }
+    .character-display { width: 250px; height: 350px; }
+    .options-panel { grid-template-columns: repeat(3, 1fr); }
+}
+</style>
+</head>
+<body>
+
+<div class="scroll-wrapper">
+    <div class="header-title">
+        <h1>👗 غرفة اللبس 👗</h1>
+        <p>خزانة الملابس السحرية</p>
+    </div>
+
+    <div class="wardrobe-container">
+        <div class="character-display">
+            <svg class="character-svg" viewBox="0 0 300 400" id="character-svg">
+                <!-- الجسم -->
+                <ellipse cx="150" cy="200" rx="60" ry="90" fill="#FFE4B5" stroke="#FFB6C1" stroke-width="3" />
+                <!-- الرأس -->
+                <circle cx="150" cy="100" r="50" fill="#FFE4B5" stroke="#FFB6C1" stroke-width="3" />
+                <!-- العيون -->
+                <circle cx="130" cy="95" r="8" fill="#000" />
+                <circle cx="170" cy="95" r="8" fill="#000" />
+                <circle cx="130" cy="92" r="3" fill="#FFF" />
+                <circle cx="170" cy="92" r="3" fill="#FFF" />
+                <!-- الفم -->
+                <path d="M 135 120 Q 150 135 165 120" fill="none" stroke="#FF69B4" stroke-width="3" stroke-linecap="round" />
+                <!-- الخدود -->
+                <circle cx="115" cy="115" r="10" fill="#FFB6C1" opacity="0.6" />
+                <circle cx="185" cy="115" r="10" fill="#FFB6C1" opacity="0.6" />
+                <!-- الشعر -->
+                <path d="M 100 80 Q 100 30 150 30 Q 200 30 200 80 Q 200 50 150 50 Q 100 50 100 80" fill="#8B4513" />
+                
+                <!-- الملابس (تتغير) -->
+                <g id="clothes-group">
+                    <!-- الفستان الافتراضي -->
+                    <path id="dress" d="M 100 200 L 200 200 L 220 380 L 80 380 Z" fill="#FF69B4" stroke="#FF1493" stroke-width="3" />
+                </g>
+                
+                <!-- الإكسسوارات (تتغير) -->
+                <g id="accessories-group"></g>
+            </svg>
+        </div>
+
+        <div class="tabs-container">
+            <button class="tab-btn active" onclick="switchTab(1)">👗 ملابس</button>
+            <button class="tab-btn" onclick="switchTab(2)">🎨 ألوان</button>
+            <button class="tab-btn" onclick="switchTab(3)">🎩 إكسسوارات</button>
+        </div>
+
+        <div class="options-panel active" id="panel-1">
+            <div class="option-btn" onclick="changeClothes('dress')"><div class="option-icon">👗</div><span>فستان</span></div>
+            <div class="option-btn" onclick="changeClothes('tshirt')"><div class="option-icon">👕</div><span>تيشيرت</span></div>
+            <div class="option-btn" onclick="changeClothes('jacket')"><div class="option-icon">🧥</div><span>جاكيت</span></div>
+        </div>
+
+        <div class="options-panel" id="panel-2">
+            <div class="color-palette" id="color-palette"></div>
+        </div>
+
+        <div class="options-panel" id="panel-3">
+            <div class="option-btn" onclick="addAccessory('hat')"><div class="option-icon">🎩</div><span>قبعة</span></div>
+            <div class="option-btn" onclick="addAccessory('glasses')"><div class="option-icon">🕶️</div><span>نظارة</span></div>
+            <div class="option-btn" onclick="addAccessory('bag')"><div class="option-icon">👜</div><span>حقيبة</span></div>
+            <div class="option-btn" onclick="removeAccessories()"><div class="option-icon">❌</div><span>مسح</span></div>
+        </div>
+
+        <button class="action-btn" onclick="saveLook()">💾 احفظي اللوك</button>
+        <div class="result-text" id="result-text"></div>
+    </div>
+</div>
+
+<script>
+let currentClothesColor = '#FF69B4';
+let currentClothesType = 'dress';
+let accessories = [];
+
+const colors = ['#FF69B4', '#FFB6C1', '#FFD700', '#87CEEB', '#90EE90', '#DDA0DD', '#FF6347', '#FFFFFF'];
+
+function initColors() {
+    const palette = document.getElementById('color-palette');
+    colors.forEach(color => {
+        const swatch = document.createElement('div');
+        swatch.className = 'color-swatch';
+        swatch.style.background = color;
+        swatch.dataset.color = color;
+        if (color === currentClothesColor) swatch.classList.add('active');
+        swatch.onclick = () => {
+            document.querySelectorAll('.color-swatch').forEach(s => s.classList.remove('active'));
+            swatch.classList.add('active');
+            currentClothesColor = color;
+            updateClothes();
+        };
+        palette.appendChild(swatch);
+    });
+}
+
+function switchTab(tabNum) {
+    document.querySelectorAll('.tab-btn').forEach((btn, index) => {
+        btn.classList.toggle('active', index === tabNum - 1);
+    });
+    for (let i = 1; i <= 3; i++) {
+        document.getElementById(`panel-${i}`).classList.toggle('active', i === tabNum);
+    }
+}
+
+function changeClothes(type) {
+    currentClothesType = type;
+    document.querySelectorAll('#panel-1 .option-btn').forEach(btn => btn.classList.remove('selected'));
+    event.target.closest('.option-btn').classList.add('selected');
+    updateClothes();
+    confetti({ particleCount: 30, spread: 40, origin: { y: 0.6 } });
+}
+
+function updateClothes() {
+    const dress = document.getElementById('dress');
+    if (currentClothesType === 'dress') {
+        dress.setAttribute('d', 'M 100 200 L 200 200 L 220 380 L 80 380 Z');
+    } else if (currentClothesType === 'tshirt') {
+        dress.setAttribute('d', 'M 100 200 L 200 200 L 210 300 L 190 300 L 190 380 L 110 380 L 110 300 L 90 300 Z');
+    } else if (currentClothesType === 'jacket') {
+        dress.setAttribute('d', 'M 100 200 L 200 200 L 210 350 L 190 350 L 190 380 L 110 380 L 110 350 L 90 350 Z');
+    }
+    dress.setAttribute('fill', currentClothesColor);
+}
+
+function addAccessory(type) {
+    if (accessories.includes(type)) return;
+    accessories.push(type);
+    updateAccessories();
+    confetti({ particleCount: 30, spread: 40, origin: { y: 0.6 } });
+}
+
+function removeAccessories() {
+    accessories = [];
+    updateAccessories();
+}
+
+function updateAccessories() {
+    const group = document.getElementById('accessories-group');
+    group.innerHTML = '';
+    
+    if (accessories.includes('hat')) {
+        const hat = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        hat.setAttribute('d', 'M 100 60 L 200 60 L 180 20 L 120 20 Z');
+        hat.setAttribute('fill', '#FFD700');
+        hat.setAttribute('stroke', '#FFA500');
+        hat.setAttribute('stroke-width', '3');
+        group.appendChild(hat);
+    }
+    
+    if (accessories.includes('glasses')) {
+        const glasses = document.createElementNS("http://www.w3.org/2000/svg", "g");
+        const leftLens = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        leftLens.setAttribute('cx', '130');
+        leftLens.setAttribute('cy', '95');
+        leftLens.setAttribute('r', '20');
+        leftLens.setAttribute('fill', 'none');
+        leftLens.setAttribute('stroke', '#000');
+        leftLens.setAttribute('stroke-width', '3');
+        
+        const rightLens = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        rightLens.setAttribute('cx', '170');
+        rightLens.setAttribute('cy', '95');
+        rightLens.setAttribute('r', '20');
+        rightLens.setAttribute('fill', 'none');
+        rightLens.setAttribute('stroke', '#000');
+        rightLens.setAttribute('stroke-width', '3');
+        
+        const bridge = document.createElementNS("http://www.w3.org/2000/svg", "line");
+        bridge.setAttribute('x1', '150');
+        bridge.setAttribute('y1', '95');
+        bridge.setAttribute('x2', '150');
+        bridge.setAttribute('y2', '95');
+        bridge.setAttribute('stroke', '#000');
+        bridge.setAttribute('stroke-width', '3');
+        
+        glasses.appendChild(leftLens);
+        glasses.appendChild(rightLens);
+        glasses.appendChild(bridge);
+        group.appendChild(glasses);
+    }
+    
+    if (accessories.includes('bag')) {
+        const bag = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+        bag.setAttribute('x', '210');
+        bag.setAttribute('y', '250');
+        bag.setAttribute('width', '40');
+        bag.setAttribute('height', '50');
+        bag.setAttribute('rx', '5');
+        bag.setAttribute('fill', '#8B4513');
+        bag.setAttribute('stroke', '#5C3A21');
+        bag.setAttribute('stroke-width', '3');
+        group.appendChild(bag);
+    }
+}
+
+function saveLook() {
+    const resultText = document.getElementById('result-text');
+    const typeNames = { dress: 'فستان', tshirt: 'تيشيرت', jacket: 'جاكيت' };
+    let accessoriesText = accessories.length > 0 ? ` مع ${accessories.map(a => a === 'hat' ? 'قبعة' : a === 'glasses' ? 'نظارة' : 'حقيبة').join(' و ')}` : '';
+    
+    resultText.innerText = `🎉 لوكج الجديد: ${typeNames[currentClothesType]} بلون ${currentClothesColor}${accessoriesText}!`;
+    confetti({ particleCount: 150, spread: 100, origin: { y: 0.6 }, colors: ['#FFB6C1', '#FFD700', '#87CEEB'] });
+}
+
+window.onload = () => {
+    initColors();
+    updateClothes();
+};
+</script>
+</body>
+</html>

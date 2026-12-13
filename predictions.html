@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+<style>
+:root { 
+    --melody-pink: #FFB6C1; 
+    --melody-dark-pink: #FF69B4; 
+    --melody-light-pink: #FFF0F5; 
+    --melody-text: #5C3A4D; 
+    --melody-gold: #FFD700;
+    --melody-purple: #DDA0DD;
+    --font-main: 'Cairo', sans-serif; 
+    --shadow-cute: 0 10px 25px rgba(255, 105, 180, 0.3);
+    --shadow-glow: 0 0 30px rgba(255, 105, 180, 0.6);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
+body, html { width: 100%; height: 100%; overflow-y: auto; overflow-x: hidden; font-family: var(--font-main); background: transparent; color: var(--melody-text); scroll-behavior: smooth; }
+
+::-webkit-scrollbar { width: 10px; }
+::-webkit-scrollbar-track { background: #FFF0F5; }
+::-webkit-scrollbar-thumb { background: var(--melody-pink); border-radius: 10px; }
+::-webkit-scrollbar-thumb:hover { background: var(--melody-dark-pink); }
+
+.scroll-wrapper { width: 100%; min-height: 100%; display: flex; flex-direction: column; align-items: center; padding: 20px; padding-bottom: 80px; position: relative; z-index: 10; }
+
+/* العنوان */
+.header-title { text-align: center; margin-top: 10px; margin-bottom: 20px; z-index: 10; animation: bounceIn 0.8s; }
+@keyframes bounceIn { 0% { transform: scale(0.5); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+.header-title h1 { font-size: 2.2rem; color: var(--melody-dark-pink); text-shadow: 2px 2px 0px #fff, 0 0 20px rgba(255,105,180,0.5); background: rgba(255, 255, 255, 0.9); display: inline-block; padding: 10px 40px; border-radius: 30px; border: 3px dashed var(--melody-pink); animation: floatSoft 4s ease-in-out infinite; }
+@keyframes floatSoft { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+.header-title p { font-size: 1.1rem; color: var(--melody-text); margin-top: 15px; font-weight: bold; background: rgba(255,255,255,0.8); padding: 5px 15px; border-radius: 10px; display: inline-block;}
+
+/* شريط التنقل */
+.tabs-container { display: flex; gap: 10px; margin-bottom: 30px; background: rgba(255,255,255,0.9); padding: 10px; border-radius: 25px; border: 3px solid var(--melody-pink); z-index: 100; flex-wrap: wrap; justify-content: center; box-shadow: var(--shadow-cute); }
+.tab-btn { background: #fff; border: 2px solid var(--melody-pink); color: var(--melody-text); padding: 10px 20px; border-radius: 20px; font-weight: 900; font-family: var(--font-main); cursor: pointer; transition: 0.3s; font-size: 0.9rem; }
+.tab-btn.active { background: var(--melody-dark-pink); color: #fff; transform: scale(1.05); box-shadow: 0 5px 15px rgba(255,105,180,0.5); }
+.tab-btn:hover { transform: scale(1.05); }
+
+/* الحاويات */
+.game-container { width: 100%; max-width: 900px; display: flex; flex-direction: column; align-items: center; margin-bottom: 40px; min-height: 400px; }
+.hidden { display: none !important; }
+
+/* =========================================
+   اللعبة 1: الكرة البلورية
+   ========================================= */
+.crystal-ball-container { display: flex; flex-direction: column; align-items: center; gap: 30px; }
+.crystal-ball {
+    width: 200px; height: 200px;
+    background: radial-gradient(circle at 30% 30%, #fff, var(--melody-pink), var(--melody-dark-pink));
+    border-radius: 50%;
+    box-shadow: 0 0 50px var(--melody-dark-pink), inset 0 0 30px rgba(255,255,255,0.5);
+    cursor: pointer;
+    transition: 0.3s;
+    position: relative;
+    animation: floatBall 3s ease-in-out infinite;
+}
+@keyframes floatBall { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-15px); } }
+.crystal-ball:hover { transform: scale(1.1); box-shadow: 0 0 80px var(--melody-dark-pink); }
+.crystal-ball::after {
+    content: '🔮';
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 5rem;
+    opacity: 0.8;
+}
+.prediction-box {
+    background: #fff;
+    border: 4px solid var(--melody-dark-pink);
+    border-radius: 20px;
+    padding: 30px;
+    text-align: center;
+    max-width: 500px;
+    width: 100%;
+    box-shadow: var(--shadow-cute);
+    min-height: 150px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 1.3rem;
+    font-weight: bold;
+    color: var(--melody-text);
+    line-height: 1.8;
+}
+
+/* =========================================
+   اللعبة 2: بطاقات التاروت
+   ========================================= */
+.tarot-container { display: flex; justify-content: center; gap: 20px; flex-wrap: wrap; margin-bottom: 30px; }
+.tarot-card {
+    width: 150px; height: 220px;
+    background: linear-gradient(135deg, #4B0082, #8A2BE2);
+    border: 4px solid var(--melody-gold);
+    border-radius: 15px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    transition: 0.6s;
+    transform-style: preserve-3d;
+    position: relative;
+    box-shadow: var(--shadow-cute);
+    font-size: 3rem;
+    color: var(--melody-gold);
+}
+.tarot-card.flipped { transform: rotateY(180deg); }
+.tarot-card .front, .tarot-card .back {
+    position: absolute;
+    width: 100%; height: 100%;
+    backface-visibility: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 12px;
+    padding: 15px;
+    text-align: center;
+    font-size: 1rem;
+    font-weight: bold;
+}
+.tarot-card .front { background: linear-gradient(135deg, #4B0082, #8A2BE2); color: var(--melody-gold); font-size: 4rem; }
+.tarot-card .back { background: #fff; color: var(--melody-text); transform: rotateY(180deg); font-size: 1rem; line-height: 1.5; }
+.tarot-result {
+    background: #fff;
+    border: 3px dashed var(--melody-pink);
+    border-radius: 20px;
+    padding: 20px;
+    text-align: center;
+    max-width: 500px;
+    width: 100%;
+    font-weight: bold;
+    color: var(--melody-dark-pink);
+    font-size: 1.1rem;
+    display: none;
+}
+
+/* =========================================
+   اللعبة 3: قرعة الأمنيات
+   ========================================= */
+.wish-draw-container { display: flex; flex-direction: column; align-items: center; gap: 20px; width: 100%; max-width: 500px; }
+.wish-input { width: 100%; padding: 15px; border: 3px solid var(--melody-pink); border-radius: 15px; font-family: var(--font-main); font-size: 1.1rem; color: var(--melody-text); outline: none; }
+.draw-btn { background: linear-gradient(45deg, var(--melody-pink), var(--melody-dark-pink)); border: 4px solid #fff; color: #fff; padding: 15px 40px; border-radius: 30px; font-weight: 900; cursor: pointer; font-family: var(--font-main); font-size: 1.3rem; box-shadow: 0 10px 25px rgba(255, 105, 180, 0.5); transition: 0.3s; }
+.draw-btn:hover { transform: scale(1.1); }
+.draw-result { background: #fff; border: 3px solid var(--melody-pink); border-radius: 20px; padding: 30px; text-align: center; width: 100%; font-size: 1.3rem; font-weight: bold; color: var(--melody-dark-pink); display: none; }
+
+/* =========================================
+   اللعبة 4: توقع اليوم
+   ========================================= */
+.daily-fortune { background: #fff; border: 4px solid var(--melody-dark-pink); border-radius: 25px; padding: 30px; max-width: 500px; width: 100%; text-align: center; box-shadow: var(--shadow-cute); }
+.fortune-btn { background: var(--melody-dark-pink); color: #fff; border: none; padding: 15px 40px; border-radius: 30px; font-weight: bold; cursor: pointer; font-family: var(--font-main); font-size: 1.2rem; transition: 0.3s; margin-bottom: 20px; }
+.fortune-btn:hover { transform: scale(1.05); background: #FF1493; }
+.fortune-display { display: flex; flex-direction: column; gap: 15px; }
+.fortune-item { background: #FFF0F5; padding: 15px; border-radius: 15px; border: 2px dashed var(--melody-pink); font-size: 1.1rem; font-weight: bold; color: var(--melody-text); display: flex; justify-content: space-between; align-items: center; }
+.fortune-item span { color: var(--melody-dark-pink); font-size: 1.2rem; }
+
+/* النافذة المنبثقة */
+.modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(255, 240, 245, 0.95); backdrop-filter: blur(5px); z-index: 2000; display: none; justify-content: center; align-items: center; padding: 20px; }
+.modal-content { background: #fff; border: 4px solid var(--melody-dark-pink); border-radius: 25px; padding: 30px; max-width: 500px; width: 100%; text-align: center; position: relative; box-shadow: 0 15px 35px rgba(255,105,180,0.3); animation: popIn 0.4s; }
+@keyframes popIn { 0% { transform: scale(0.8); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+.modal-content h3 { color: var(--melody-dark-pink); margin-bottom: 15px; font-size: 1.5rem; }
+.modal-content p { font-size: 1.2rem; line-height: 1.8; color: var(--melody-text); margin-bottom: 20px; font-weight: bold; }
+.close-modal { position: absolute; top: 10px; left: 10px; background: var(--melody-pink); border: none; color: #fff; width: 35px; height: 35px; border-radius: 50%; cursor: pointer; font-weight: bold; font-size: 1.2rem; }
+
+@media (max-width: 768px) {
+    .header-title h1 { font-size: 1.6rem; }
+    .tarot-container { gap: 10px; }
+    .tarot-card { width: 100px; height: 150px; }
+    .crystal-ball { width: 150px; height: 150px; }
+}
+</style>
+</head>
+<body>
+
+<div class="scroll-wrapper">
+    <div class="header-title">
+        <h1>🔮 غرفة التوقعات 🔮</h1>
+        <p>اكتشفي مستقبلك وأمنياتك!</p>
+    </div>
+
+    <div class="tabs-container">
+        <button class="tab-btn active" onclick="switchTab(1)">🔮 الكرة البلورية</button>
+        <button class="tab-btn" onclick="switchTab(2)">🃏 بطاقات التاروت</button>
+        <button class="tab-btn" onclick="switchTab(3)">🌟 قرعة الأمنيات</button>
+        <button class="tab-btn" onclick="switchTab(4)">🍀 توقع اليوم</button>
+    </div>
+
+    <!-- اللعبة 1: الكرة البلورية -->
+    <div id="game1" class="game-container">
+        <div class="crystal-ball-container">
+            <div class="crystal-ball" onclick="predictFuture()"></div>
+            <div class="prediction-box" id="prediction-box">اضغطي على الكرة لتكتشفي مستقبلك...</div>
+        </div>
+    </div>
+
+    <!-- اللعبة 2: التاروت -->
+    <div id="game2" class="game-container hidden">
+        <div class="tarot-container" id="tarot-container"></div>
+        <div class="tarot-result" id="tarot-result"></div>
+    </div>
+
+    <!-- اللعبة 3: قرعة الأمنيات -->
+    <div id="game3" class="game-container hidden">
+        <div class="wish-draw-container">
+            <input type="text" class="wish-input" id="wish-input" placeholder="اكتبي أمنيتك هنا...">
+            <button class="draw-btn" onclick="drawWish()">🎲 اسحبي</button>
+            <div class="draw-result" id="draw-result"></div>
+        </div>
+    </div>
+
+    <!-- اللعبة 4: توقع اليوم -->
+    <div id="game4" class="game-container hidden">
+        <div class="daily-fortune">
+            <button class="fortune-btn" onclick="generateFortune()">🍀 اظهري توقع اليوم 🍀</button>
+            <div class="fortune-display" id="fortune-display"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+// =========================================
+// إدارة التبويبات
+// =========================================
+function switchTab(tabNum) {
+    document.querySelectorAll('.tab-btn').forEach((btn, index) => {
+        btn.classList.toggle('active', index === tabNum - 1);
+    });
+    for (let i = 1; i <= 4; i++) {
+        document.getElementById(`game${i}`).classList.toggle('hidden', i !== tabNum);
+    }
+    if (tabNum === 2) initTarot();
+}
+
+// =========================================
+// اللعبة 1: الكرة البلورية
+// =========================================
+const predictions = [
+    'سنة 2026 راح تكون مليانة نجاح وإنجازات! استعدي للاحتفال 🎉',
+    'شخص مقرب راح يرجع لحياتك ويجلبلك السعادة 💖',
+    'راح تحققين حلم كبير كنتي تفكرين إنه مستحيل 🌟',
+    'رحلة قريبة أو مفاجأة سعيدة راح تغير مجرى أيامك ✈️',
+    'فرصة عمل أو دراسة راح تفتحلك أبواب جديدة 🔑',
+    'حب كبير راح يدخل حياتك ويغير كل شي ❤️',
+    'راح تكونين مصدر إلهام لشخص ما، بدون ما تدري 🌸',
+    'عام مليان صحة وعافية وراحة بال 🌿',
+    'راح تكسبين ثقة نفسك أكثر وتصيرين أقوى 💪',
+    'أمنية كنتي تحلمين بيها من زمان راح تتحقق قريباً 🌠'
+];
+
+function predictFuture() {
+    const box = document.getElementById('prediction-box');
+    const randomPred = predictions[Math.floor(Math.random() * predictions.length)];
+    
+    box.innerText = '';
+    let i = 0;
+    
+    const typeInterval = setInterval(() => {
+        if (i < randomPred.length) {
+            box.innerText += randomPred.charAt(i);
+            i++;
+        } else {
+            clearInterval(typeInterval);
+        }
+    }, 50);
+    
+    confetti({ particleCount: 100, spread: 80, origin: { y: 0.6 }, colors: ['#FFB6C1', '#FF69B4', '#FFD700', '#DDA0DD'] });
+}
+
+// =========================================
+// اللعبة 2: التاروت
+// =========================================
+const tarotCards = [
+    { title: 'النجم', msg: '🌟 بطاقة النجم: أنتِ نجمة ساطعة، وراح تلمعين في كل مكان. تفائلي، فالأمل قادم.' },
+    { title: 'الشمس', msg: '☀️ بطاقة الشمس: السعادة والنجاح راح يكونون حلفاءك. أيامك القادمة مشرقة.' },
+    { title: 'القمر', msg: '🌙 بطاقة القمر: الحدس مفتاحك. استمعي لقلبك، فهو يعرف الطريق الصحيح.' },
+    { title: 'القلب', msg: '❤️ بطاقة القلب: الحب هو المحرك الأساسي. افتحي قلبك للحب، وراح تجدينه.' },
+    { title: 'الحظ', msg: '🍀 بطاقة الحظ: الحظ السعيد يرافقك، ومفاجآت سعيدة بانتظارك.' },
+    { title: 'التاج', msg: '👑 بطاقة التاج: أنتِ قوية وقادرة على تحقيق أي شي. لا تترددي، ابدئي.' }
+];
+
+let selectedCards = [];
+
+function initTarot() {
+    const container = document.getElementById('tarot-container');
+    container.innerHTML = '';
+    selectedCards = [];
+    
+    // نخلط البطاقات
+    const shuffled = [...tarotCards].sort(() => Math.random() - 0.5).slice(0, 3);
+    
+    shuffled.forEach((card, index) => {
+        const div = document.createElement('div');
+        div.className = 'tarot-card';
+        div.dataset.index = index;
+        div.onclick = () => flipTarot(div, card);
+        div.innerHTML = `
+            <div class="front">🔮</div>
+            <div class="back">${card.msg}</div>
+        `;
+        container.appendChild(div);
+    });
+    
+    document.getElementById('tarot-result').style.display = 'none';
+}
+
+function flipTarot(cardEl, cardData) {
+    if (cardEl.classList.contains('flipped')) return;
+    if (selectedCards.length > 0) return; // فقط بطاقة واحدة
+    
+    cardEl.classList.add('flipped');
+    selectedCards.push(cardData);
+    
+    const resultDiv = document.getElementById('tarot-result');
+    resultDiv.innerText = cardData.msg;
+    resultDiv.style.display = 'block';
+    
+    confetti({ particleCount: 150, spread: 100, origin: { y: 0.6 }, colors: ['#FFB6C1', '#FF69B4', '#FFD700'] });
+}
+
+// =========================================
+// اللعبة 3: قرعة الأمنيات
+// =========================================
+const drawResults = [
+    { msg: '🌟 أمنيتك راح تتحقق قريباً جداً! استعدي للاحتفال.', chance: '90%' },
+    { msg: '🌙 أمنيتك تحتاج شوية صبر، بس راح تتحقق في الوقت المناسب.', chance: '70%' },
+    { msg: '💖 أمنيتك راح تتحقق، بس لازم تاخذين خطوة أولى نحوها.', chance: '60%' },
+    { msg: '🍀 الحظ حليفك، أمنيتك راح تتحقق بأحلى مما تتوقعين!', chance: '85%' },
+    { msg: '⭐ أمنيتك راح تتحقق إذا حافظتي على إيمانك وتفائلك.', chance: '75%' },
+    { msg: '🌸 أمنيتك بيدك، ابدئي بالعمل عليها وراح تشوفين النتيجة.', chance: '50%' }
+];
+
+function drawWish() {
+    const wish = document.getElementById('wish-input').value.trim();
+    if (wish === '') {
+        alert('اكتبي أمنية أولاً! 😊');
+        return;
+    }
+    
+    const resultDiv = document.getElementById('draw-result');
+    const randomResult = drawResults[Math.floor(Math.random() * drawResults.length)];
+    
+    resultDiv.innerHTML = `
+        <p style="margin-bottom: 10px;">أمنيتك: "${wish}"</p>
+        <p style="font-size: 1.5rem; color: var(--melody-dark-pink);">${randomResult.msg}</p>
+        <p style="margin-top: 10px; color: #888;">نسبة التحقيق: ${randomResult.chance}</p>
+    `;
+    resultDiv.style.display = 'block';
+    
+    confetti({ particleCount: 100, spread: 80, origin: { y: 0.6 }, colors: ['#FFB6C1', '#FF69B4', '#FFD700'] });
+}
+
+// =========================================
+// اللعبة 4: توقع اليوم
+// =========================================
+const fortuneData = {
+    colors: ['وردي 🌸', 'أحمر ❤️', 'ذهبي ✨', 'سماوي 💙', 'بنفسجي 💜'],
+    numbers: [7, 11, 28, 3, 9, 14, 21],
+    moods: ['متفائلة جداً', 'هادئة', 'نشيطة', 'مبدعة', 'محبوبة'],
+    luck: ['حظ عالي جداً ⭐⭐⭐⭐⭐', 'حظ جيد ⭐⭐⭐⭐', 'حظ متوسط ⭐⭐⭐', 'حظ ممتاز ⭐⭐⭐⭐⭐']
+};
+
+function generateFortune() {
+    const display = document.getElementById('fortune-display');
+    const randomColor = fortuneData.colors[Math.floor(Math.random() * fortuneData.colors.length)];
+    const randomNumber = fortuneData.numbers[Math.floor(Math.random() * fortuneData.numbers.length)];
+    const randomMood = fortuneData.moods[Math.floor(Math.random() * fortuneData.moods.length)];
+    const randomLuck = fortuneData.luck[Math.floor(Math.random() * fortuneData.luck.length)];
+    
+    display.innerHTML = `
+        <div class="fortune-item">🎨 اللون المحظوظ: <span>${randomColor}</span></div>
+        <div class="fortune-item">🔢 الرقم المحظوظ: <span>${randomNumber}</span></div>
+        <div class="fortune-item">😊 حالتك المزاجية: <span>${randomMood}</span></div>
+        <div class="fortune-item">🍀 حظك اليوم: <span>${randomLuck}</span></div>
+    `;
+    
+    confetti({ particleCount: 80, spread: 60, origin: { y: 0.6 } });
+}
+
+// =========================================
+// إغلاق النافذة
+// =========================================
+function closeModal() {
+    document.getElementById('secret-modal').style.display = 'none';
+}
+
+window.addEventListener('click', (e) => {
+    const modal = document.getElementById('secret-modal');
+    if (e.target === modal) {
+        closeModal();
+    }
+});
+
+// بدء التوليد
+window.onload = () => {
+    // تهيئة التاروت عند الحاجة
+};
+</script>
+</body>
+</html>

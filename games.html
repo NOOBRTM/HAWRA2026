@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+<style>
+:root { 
+    --melody-dark-pink: #FF69B4; 
+    --melody-pink: #FFB6C1;
+    --melody-text: #5C3A4D; 
+    --font-main: 'Cairo', sans-serif; 
+    --shadow-cute: 0 10px 25px rgba(255, 105, 180, 0.3);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
+body, html { 
+    width: 100%; 
+    height: 100%; 
+    overflow: hidden; 
+    font-family: var(--font-main); 
+    background: transparent; 
+    color: var(--melody-text); 
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+/* التبويبات (اختيار اللعبة) */
+.tabs-container {
+    display: flex;
+    gap: 10px;
+    margin-top: 20px;
+    background: rgba(255,255,255,0.8);
+    padding: 10px;
+    border-radius: 25px;
+    border: 3px solid var(--melody-pink);
+    z-index: 100;
+}
+.tab-btn {
+    background: #fff;
+    border: 2px solid var(--melody-pink);
+    color: var(--melody-text);
+    padding: 10px 20px;
+    border-radius: 20px;
+    font-weight: 900;
+    font-family: var(--font-main);
+    cursor: pointer;
+    transition: 0.3s;
+    font-size: 1rem;
+}
+.tab-btn.active {
+    background: var(--melody-dark-pink);
+    color: #fff;
+    transform: scale(1.05);
+}
+.tab-btn:hover { transform: scale(1.05); }
+
+/* عنوان الغرفة */
+.header-title { text-align: center; margin-top: 15px; margin-bottom: 10px; z-index: 10; }
+.header-title h1 { font-size: 1.8rem; color: var(--melody-dark-pink); text-shadow: 2px 2px 0px #fff; background: rgba(255, 255, 255, 0.9); display: inline-block; padding: 8px 30px; border-radius: 20px; border: 3px dashed var(--melody-pink); }
+
+/* منطقة اللعب */
+#game-area { 
+    position: relative; 
+    width: 100%; 
+    flex: 1; 
+    overflow: hidden; 
+    z-index: 10;
+}
+
+/* =========================================
+   لعبة 1: مسك القلوب
+   ========================================= */
+.game1-header { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); text-align: center; z-index: 50; background: rgba(255,255,255,0.9); padding: 10px 20px; border-radius: 20px; border: 3px solid var(--melody-dark-pink); box-shadow: var(--shadow-cute); }
+.game1-header p { font-size: 1.1rem; font-weight: bold; margin: 2px 0; }
+.score-c1 { color: #00b300; }
+.lives-c1 { color: #ff0000; letter-spacing: 2px; }
+.basket { position: absolute; bottom: 20px; width: 80px; height: 60px; background: var(--melody-dark-pink); border-radius: 10px 10px 30px 30px; border: 3px solid #fff; z-index: 10; box-shadow: 0 5px 15px rgba(0,0,0,0.3); display: flex; justify-content: center; align-items: center; font-size: 2rem; }
+.falling-heart { position: absolute; font-size: 2.5rem; z-index: 5; pointer-events: none; }
+.game-over-c1 { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(0); background: #fff; border: 4px solid var(--melody-dark-pink); padding: 30px; border-radius: 20px; text-align: center; z-index: 100; box-shadow: 0 10px 30px rgba(0,0,0,0.3); transition: transform 0.3s; width: 80%; max-width: 300px; }
+.game-over-c1.show { transform: translate(-50%, -50%) scale(1); }
+.game-over-c1 h2 { color: var(--melody-dark-pink); margin-bottom: 15px; }
+.restart-btn { background: var(--melody-dark-pink); color: #fff; border: none; padding: 10px 25px; border-radius: 20px; font-size: 1.1rem; font-weight: bold; cursor: pointer; font-family: var(--font-main); margin-top: 15px; }
+.restart-btn:hover { transform: scale(1.1); }
+
+/* =========================================
+   لعبة 2: البالونات
+   ========================================= */
+.game2-header { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); text-align: center; z-index: 50; background: rgba(255,255,255,0.9); padding: 10px 20px; border-radius: 20px; border: 3px solid var(--melody-dark-pink); box-shadow: var(--shadow-cute); }
+.game2-header p { font-size: 1.2rem; font-weight: bold; color: var(--melody-dark-pink); }
+.balloon { position: absolute; bottom: -100px; width: 50px; height: 60px; border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%; cursor: pointer; z-index: 5; transition: transform 0.1s; }
+.balloon::after { content: ''; position: absolute; bottom: -10px; left: 50%; transform: translateX(-50%); width: 2px; height: 20px; background: #555; }
+.balloon:active { transform: scale(0.8); }
+
+/* أدوات مخفية */
+.hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<div class="header-title">
+    <h1>🎮 غرفة الألعاب 🎮</h1>
+</div>
+
+<div class="tabs-container">
+    <button class="tab-btn active" id="tab-hearts" onclick="switchGame(1)">💖 مسك القلوب</button>
+    <button class="tab-btn" id="tab-balloons" onclick="switchGame(2)">🎈 تفجير البالونات</button>
+</div>
+
+<div id="game-area">
+    <!-- لعبة 1: مسك القلوب -->
+    <div id="game1-container" style="width:100%; height:100%; position:absolute; top:0; left:0;">
+        <div class="game1-header">
+            <p>النقاط: <span class="score-c1" id="score1">0</span></p>
+            <p>المحاولات: <span class="lives-c1" id="lives1">❤️❤️❤️</span></p>
+        </div>
+        <div class="basket" id="basket">🧺</div>
+        <div class="game-over-c1" id="game-over1">
+            <h2>انتهت اللعبة! 🎀</h2>
+            <p>نتيجتك: <strong id="final-score1">0</strong></p>
+            <button class="restart-btn" onclick="startGame1()">العب مرة أخرى 🔄</button>
+        </div>
+    </div>
+
+    <!-- لعبة 2: البالونات -->
+    <div id="game2-container" class="hidden" style="width:100%; height:100%; position:absolute; top:0; left:0;">
+        <div class="game2-header">
+            <p>البالونات المنفجرة: <span id="score2">0</span> 🎈</p>
+        </div>
+    </div>
+</div>
+
+<script>
+// =========================================
+// إدارة التبويبات
+// =========================================
+let currentGame = 1;
+
+function switchGame(gameNum) {
+    currentGame = gameNum;
+    document.getElementById('tab-hearts').classList.toggle('active', gameNum === 1);
+    document.getElementById('tab-balloons').classList.toggle('active', gameNum === 2);
+    
+    document.getElementById('game1-container').classList.toggle('hidden', gameNum !== 1);
+    document.getElementById('game2-container').classList.toggle('hidden', gameNum !== 2);
+
+    if (gameNum === 1) {
+        stopGame2();
+        startGame1();
+    } else {
+        stopGame1();
+        startGame2();
+    }
+}
+
+// =========================================
+// لعبة 1: مسك القلوب (Catch the Hearts)
+// =========================================
+const game1Container = document.getElementById('game1-container');
+const basket = document.getElementById('basket');
+const scoreEl1 = document.getElementById('score1');
+const livesEl1 = document.getElementById('lives1');
+const gameOver1 = document.getElementById('game-over1');
+const finalScore1 = document.getElementById('final-score1');
+
+let score1 = 0;
+let lives1 = 3;
+let game1Active = false;
+let basketX = window.innerWidth / 2 - 40;
+let hearts = [];
+let lastTime1 = 0;
+let spawnTimer1 = 0;
+const SPAWN_RATE1 = 800;
+const FALL_SPEED1 = 0.15;
+
+basket.style.left = basketX + 'px';
+
+function moveBasket(e) {
+    if (!game1Active) return;
+    let clientX = e.touches ? e.touches[0].clientX : e.clientX;
+    basketX = clientX - 40;
+    if (basketX < 0) basketX = 0;
+    if (basketX > window.innerWidth - 80) basketX = window.innerWidth - 80;
+    basket.style.left = basketX + 'px';
+}
+document.addEventListener('mousemove', moveBasket);
+document.addEventListener('touchmove', moveBasket, {passive: true});
+
+function spawnHeart() {
+    if (!game1Active) return;
+    const heart = document.createElement('div');
+    heart.className = 'falling-heart';
+    heart.innerText = ['💖', '🌸', '🎀', '✨', '🍓'][Math.floor(Math.random() * 5)];
+    const x = Math.random() * (window.innerWidth - 40);
+    heart.style.left = x + 'px';
+    heart.style.top = '-50px';
+    game1Container.appendChild(heart);
+    hearts.push({ el: heart, x: x, y: -50, speed: FALL_SPEED1 + Math.random() * 0.1 });
+}
+
+function updateGame1(time) {
+    if (!game1Active) return;
+    if (!lastTime1) lastTime1 = time;
+    const deltaTime = time - lastTime1;
+    lastTime1 = time;
+
+    spawnTimer1 += deltaTime;
+    if (spawnTimer1 > SPAWN_RATE1) {
+        spawnHeart();
+        spawnTimer1 = 0;
+    }
+
+    const basketY = window.innerHeight - 80;
+    
+    for (let i = hearts.length - 1; i >= 0; i--) {
+        let h = hearts[i];
+        h.y += h.speed * deltaTime;
+        h.el.style.top = h.y + 'px';
+
+        // الاصطدام بالسلة
+        if (h.y > basketY - 40 && h.y < basketY + 40) {
+            if (h.x > basketX - 20 && h.x < basketX + 80) {
+                score1 += 10;
+                scoreEl1.innerText = score1;
+                h.el.remove();
+                hearts.splice(i, 1);
+                confetti({ particleCount: 10, spread: 30, origin: { x: h.x / window.innerWidth, y: 0.8 } });
+                continue;
+            }
+        }
+
+        // طاحت على الأرض
+        if (h.y > window.innerHeight) {
+            h.el.remove();
+            hearts.splice(i, 1);
+            lives1--;
+            livesEl1.innerText = '❤️'.repeat(Math.max(0, lives1));
+            if (lives1 <= 0) {
+                endGame1();
+            }
+        }
+    }
+
+    if (game1Active) requestAnimationFrame(updateGame1);
+}
+
+function startGame1() {
+    hearts.forEach(h => h.el.remove());
+    hearts = [];
+    score1 = 0; lives1 = 3;
+    scoreEl1.innerText = score1;
+    livesEl1.innerText = '❤️❤️❤️';
+    gameOver1.classList.remove('show');
+    game1Active = true;
+    lastTime1 = 0;
+    spawnTimer1 = 0;
+    requestAnimationFrame(updateGame1);
+}
+
+function stopGame1() {
+    game1Active = false;
+}
+
+function endGame1() {
+    game1Active = false;
+    finalScore1.innerText = score1;
+    gameOver1.classList.add('show');
+}
+
+// =========================================
+// لعبة 2: البالونات (Pop the Balloons)
+// =========================================
+const game2Container = document.getElementById('game2-container');
+const scoreEl2 = document.getElementById('score2');
+let score2 = 0;
+let game2Active = false;
+let balloonInterval;
+let balloonCount = 0;
+const MAX_BALLOONS = 20;
+
+const balloonColors = ['#FF69B4', '#FFB6C1', '#87CEEB', '#DDA0DD', '#FFD700', '#FF6347'];
+
+function spawnBalloon() {
+    if (!game2Active || balloonCount >= MAX_BALLOONS) return;
+    balloonCount++;
+
+    const balloon = document.createElement('div');
+    balloon.className = 'balloon';
+    const color = balloonColors[Math.floor(Math.random() * balloonColors.length)];
+    balloon.style.background = `radial-gradient(circle at 30% 30%, #fff, ${color})`;
+    
+    const x = Math.random() * (window.innerWidth - 60);
+    balloon.style.left = x + 'px';
+    
+    // سرعة وحجم عشوائي
+    const duration = Math.random() * 3 + 4; // بين 4 و 7 ثواني
+    const scale = Math.random() * 0.5 + 0.8;
+    balloon.style.transform = `scale(${scale})`;
+    
+    game2Container.appendChild(balloon);
+
+    // حركة البالون صعوداً
+    let startY = window.innerHeight + 100;
+    let endY = -100;
+    let startTime = null;
+
+    function animateBalloon(time) {
+        if (!startTime) startTime = time;
+        let progress = (time - startTime) / (duration * 1000);
+        if (progress > 1) progress = 1;
+        
+        let currentY = startY + (endY - startY) * progress;
+        balloon.style.top = currentY + 'px';
+
+        if (progress < 1 && game2Active) {
+            requestAnimationFrame(animateBalloon);
+        } else {
+            if (balloon.parentNode) {
+                balloon.remove();
+                balloonCount--;
+            }
+        }
+    }
+    requestAnimationFrame(animateBalloon);
+
+    // الانفجار عند النقر
+    balloon.addEventListener('click', (e) => {
+        e.stopPropagation();
+        score2++;
+        scoreEl2.innerText = score2;
+        
+        // تأثير الانفجار
+        confetti({ 
+            particleCount: 30, 
+            spread: 60, 
+            origin: { x: e.clientX / window.innerWidth, y: e.clientY / window.innerHeight },
+            colors: [color, '#fff']
+        });
+
+        balloon.remove();
+        balloonCount--;
+    });
+
+    // إزالة البالون إذا وصل فوق
+    setTimeout(() => {
+        if (balloon.parentNode) {
+            balloon.remove();
+            balloonCount--;
+        }
+    }, duration * 1000);
+}
+
+function startGame2() {
+    score2 = 0;
+    scoreEl2.innerText = score2;
+    balloonCount = 0;
+    game2Active = true;
+    
+    // إطلاق بالون كل 800 مللي ثانية
+    balloonInterval = setInterval(() => {
+        spawnBalloon();
+    }, 800);
+}
+
+function stopGame2() {
+    game2Active = false;
+    clearInterval(balloonInterval);
+    // مسح البالونات المتبقية
+    document.querySelectorAll('.balloon').forEach(b => b.remove());
+    balloonCount = 0;
+}
+
+// بدء اللعبة الأولى تلقائياً عند فتح الملف
+window.onload = () => {
+    startGame1();
+};
+
+// إيقاف الألعاب عند إغلاق الإطار
+window.onbeforeunload = () => {
+    stopGame1();
+    stopGame2();
+};
+</script>
+</body>
+</html>

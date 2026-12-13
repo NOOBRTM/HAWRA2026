@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+<style>
+:root { 
+    --melody-pink: #FFB6C1; 
+    --melody-dark-pink: #FF69B4; 
+    --melody-light-pink: #FFF0F5; 
+    --melody-text: #5C3A4D; 
+    --melody-gold: #FFD700;
+    --melody-purple: #DDA0DD;
+    --melody-blue: #87CEEB;
+    --melody-green: #90EE90;
+    --font-main: 'Cairo', sans-serif; 
+    --shadow-cute: 0 10px 25px rgba(255, 105, 180, 0.3);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
+body, html { width: 100%; height: 100%; overflow-y: auto; overflow-x: hidden; font-family: var(--font-main); background: transparent; color: var(--melody-text); scroll-behavior: smooth; }
+
+::-webkit-scrollbar { width: 10px; }
+::-webkit-scrollbar-track { background: #FFF0F5; }
+::-webkit-scrollbar-thumb { background: var(--melody-pink); border-radius: 10px; }
+::-webkit-scrollbar-thumb:hover { background: var(--melody-dark-pink); }
+
+.scroll-wrapper { width: 100%; min-height: 100%; display: flex; flex-direction: column; align-items: center; padding: 20px; padding-bottom: 80px; position: relative; z-index: 10; }
+
+.header-title { text-align: center; margin-top: 10px; margin-bottom: 20px; z-index: 10; animation: bounceIn 0.8s; }
+@keyframes bounceIn { 0% { transform: scale(0.5); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+.header-title h1 { font-size: 2.2rem; color: var(--melody-dark-pink); text-shadow: 2px 2px 0px #fff, 0 0 20px rgba(255,105,180,0.5); background: rgba(255, 255, 255, 0.9); display: inline-block; padding: 10px 40px; border-radius: 30px; border: 3px dashed var(--melody-pink); animation: floatSoft 4s ease-in-out infinite; }
+@keyframes floatSoft { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+.header-title p { font-size: 1.1rem; color: var(--melody-text); margin-top: 15px; font-weight: bold; background: rgba(255,255,255,0.8); padding: 5px 15px; border-radius: 10px; display: inline-block;}
+
+.tabs-container { display: flex; gap: 10px; margin-bottom: 30px; background: rgba(255,255,255,0.9); padding: 10px; border-radius: 25px; border: 3px solid var(--melody-pink); z-index: 100; flex-wrap: wrap; justify-content: center; box-shadow: var(--shadow-cute); }
+.tab-btn { background: #fff; border: 2px solid var(--melody-pink); color: var(--melody-text); padding: 10px 20px; border-radius: 20px; font-weight: 900; font-family: var(--font-main); cursor: pointer; transition: 0.3s; font-size: 0.9rem; }
+.tab-btn.active { background: var(--melody-dark-pink); color: #fff; transform: scale(1.05); box-shadow: 0 5px 15px rgba(255,105,180,0.5); }
+.tab-btn:hover { transform: scale(1.05); }
+
+.game-container { width: 100%; max-width: 1000px; display: flex; flex-direction: column; align-items: center; margin-bottom: 40px; min-height: 400px; }
+.hidden { display: none !important; }
+
+.time-machine { background: linear-gradient(135deg, #F5DEB3, #DEB887); border: 4px solid var(--melody-gold); border-radius: 25px; padding: 30px 20px; width: 100%; box-shadow: var(--shadow-cute); display: flex; flex-direction: column; align-items: center; position: relative; overflow: hidden; min-height: 500px; }
+.era-buttons { display: flex; flex-wrap: wrap; gap: 15px; justify-content: center; margin-bottom: 30px; }
+.era-btn { background: #fff; border: 3px solid var(--melody-gold); color: var(--melody-text); padding: 15px 25px; border-radius: 20px; font-weight: bold; cursor: pointer; font-family: var(--font-main); font-size: 1.1rem; transition: 0.3s; box-shadow: 0 5px 10px rgba(0,0,0,0.1); }
+.era-btn:hover { transform: scale(1.05); background: var(--melody-gold); color: #fff; }
+.era-content { display: none; flex-direction: column; align-items: center; width: 100%; max-width: 600px; background: #fff; border: 3px solid var(--melody-gold); border-radius: 20px; padding: 30px; box-shadow: var(--shadow-cute); }
+.era-content.active { display: flex; }
+.era-svg { width: 200px; height: 200px; margin-bottom: 20px; }
+.era-text { font-size: 1.2rem; line-height: 1.8; font-weight: bold; color: var(--melody-text); text-align: center; }
+
+@media (max-width: 768px) {
+    .header-title h1 { font-size: 1.6rem; }
+}
+</style>
+</head>
+<body>
+
+<div class="scroll-wrapper">
+    <div class="header-title">
+        <h1>🕰️ غرفة الحنين 🕰️</h1>
+        <p>ارجعي بالزمن وافتكري أحلى الذكريات</p>
+    </div>
+
+    <div class="time-machine">
+        <div class="era-buttons">
+            <button class="era-btn" onclick="showEra('childhood')">👶 الطفولة</button>
+            <button class="era-btn" onclick="showEra('school')">🏫 المدرسة</button>
+            <button class="era-btn" onclick="showEra('2010s')">📱 2010s</button>
+            <button class="era-btn" onclick="showEra('2020s')">🌐 2020s</button>
+        </div>
+
+        <div class="era-content" id="era-childhood">
+            <svg class="era-svg" viewBox="0 0 200 200">
+                <circle cx="100" cy="100" r="80" fill="#FFFACD" stroke="#FFD700" stroke-width="3" />
+                <circle cx="70" cy="80" r="15" fill="#FF69B4" />
+                <circle cx="130" cy="80" r="15" fill="#FF69B4" />
+                <path d="M 70 130 Q 100 160 130 130" fill="none" stroke="#FF69B4" stroke-width="5" stroke-linecap="round" />
+                <circle cx="50" cy="110" r="10" fill="#FFB6C1" opacity="0.6" />
+                <circle cx="150" cy="110" r="10" fill="#FFB6C1" opacity="0.6" />
+            </svg>
+            <p class="era-text">👶 أيام الطفولة: البراءة، الضحك، واللعب بدون هموم. كنا نلعب بالطين ونركض في الحواري. أتذكرين ذيك الأيام؟ أحلى أيام!</p>
+        </div>
+
+        <div class="era-content" id="era-school">
+            <svg class="era-svg" viewBox="0 0 200 200">
+                <rect x="50" y="60" width="100" height="80" fill="#87CEEB" stroke="#000080" stroke-width="3" />
+                <rect x="80" y="80" width="40" height="40" fill="#FFF" stroke="#000080" stroke-width="2" />
+                <path d="M 50 60 L 100 30 L 150 60 Z" fill="#FF6347" stroke="#8B0000" stroke-width="3" />
+                <rect x="90" y="110" width="20" height="30" fill="#8B4513" />
+            </svg>
+            <p class="era-text">🏫 أيام المدرسة: الصداقات، الفسحة، والمغامرات. كنا نضحك على كل شي، ونخطط للمستقبل. ذكريات ما تنتسي!</p>
+        </div>
+
+        <div class="era-content" id="era-2010s">
+            <svg class="era-svg" viewBox="0 0 200 200">
+                <rect x="40" y="40" width="120" height="120" rx="20" fill="#333" stroke="#000" stroke-width="3" />
+                <rect x="50" y="50" width="100" height="80" fill="#87CEEB" />
+                <circle cx="100" cy="150" r="10" fill="#FFF" />
+            </svg>
+            <p class="era-text">📱 2010s: عصر التكنولوجيا. أول تلفون، أول انستغرام، أول يوتيوب. كنا نتابع الأفلام ونسمع الأغاني. ذكريات رقمية حلوة!</p>
+        </div>
+
+        <div class="era-content" id="era-2020s">
+            <svg class="era-svg" viewBox="0 0 200 200">
+                <circle cx="100" cy="100" r="70" fill="#DDA0DD" stroke="#8A2BE2" stroke-width="3" />
+                <path d="M 70 100 Q 100 70 130 100 Q 100 130 70 100" fill="#FFF" opacity="0.5" />
+                <circle cx="100" cy="100" r="30" fill="#FFF" opacity="0.8" />
+            </svg>
+            <p class="era-text">🌐 2020s: أيامنا الحالية. كل شي صار أسرع، والمعلومات بكل مكان. بس الذكريات الحلوة تبقى هي الأهم.</p>
+        </div>
+    </div>
+</div>
+
+<script>
+function showEra(era) {
+    document.querySelectorAll('.era-content').forEach(c => c.classList.remove('active'));
+    document.getElementById(`era-${era}`).classList.add('active');
+    confetti({ particleCount: 50, spread: 60, origin: { y: 0.6 }, colors: ['#FFD700', '#FFB6C1', '#87CEEB'] });
+}
+
+window.onload = () => {
+    showEra('childhood');
+};
+</script>
+</body>
+</html>

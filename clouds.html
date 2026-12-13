@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+<style>
+:root { 
+    --melody-pink: #FFB6C1; 
+    --melody-dark-pink: #FF69B4; 
+    --melody-light-pink: #FFF0F5; 
+    --melody-text: #5C3A4D; 
+    --melody-gold: #FFD700;
+    --melody-purple: #DDA0DD;
+    --melody-blue: #87CEEB;
+    --font-main: 'Cairo', sans-serif; 
+    --shadow-cute: 0 10px 25px rgba(255, 105, 180, 0.3);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
+body, html { width: 100%; height: 100%; overflow-y: auto; overflow-x: hidden; font-family: var(--font-main); background: transparent; color: var(--melody-text); scroll-behavior: smooth; }
+
+::-webkit-scrollbar { width: 10px; }
+::-webkit-scrollbar-track { background: #FFF0F5; }
+::-webkit-scrollbar-thumb { background: var(--melody-pink); border-radius: 10px; }
+::-webkit-scrollbar-thumb:hover { background: var(--melody-dark-pink); }
+
+.scroll-wrapper { width: 100%; min-height: 100%; display: flex; flex-direction: column; align-items: center; padding: 20px; padding-bottom: 80px; position: relative; z-index: 10; }
+
+/* العنوان */
+.header-title { text-align: center; margin-top: 10px; margin-bottom: 20px; z-index: 10; animation: bounceIn 0.8s; }
+@keyframes bounceIn { 0% { transform: scale(0.5); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+.header-title h1 { font-size: 2.2rem; color: var(--melody-dark-pink); text-shadow: 2px 2px 0px #fff, 0 0 20px rgba(255,105,180,0.5); background: rgba(255, 255, 255, 0.9); display: inline-block; padding: 10px 40px; border-radius: 30px; border: 3px dashed var(--melody-pink); animation: floatSoft 4s ease-in-out infinite; }
+@keyframes floatSoft { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+.header-title p { font-size: 1.1rem; color: var(--melody-text); margin-top: 15px; font-weight: bold; background: rgba(255,255,255,0.8); padding: 5px 15px; border-radius: 10px; display: inline-block;}
+
+/* شريط التنقل */
+.tabs-container { display: flex; gap: 10px; margin-bottom: 30px; background: rgba(255,255,255,0.9); padding: 10px; border-radius: 25px; border: 3px solid var(--melody-pink); z-index: 100; flex-wrap: wrap; justify-content: center; box-shadow: var(--shadow-cute); }
+.tab-btn { background: #fff; border: 2px solid var(--melody-pink); color: var(--melody-text); padding: 10px 20px; border-radius: 20px; font-weight: 900; font-family: var(--font-main); cursor: pointer; transition: 0.3s; font-size: 0.9rem; }
+.tab-btn.active { background: var(--melody-dark-pink); color: #fff; transform: scale(1.05); box-shadow: 0 5px 15px rgba(255,105,180,0.5); }
+.tab-btn:hover { transform: scale(1.05); }
+
+/* الحاويات */
+.game-container { width: 100%; max-width: 1000px; display: flex; flex-direction: column; align-items: center; margin-bottom: 40px; min-height: 400px; }
+.hidden { display: none !important; }
+
+/* =========================================
+   اللعبة 1: السماء والغيوم (SVG)
+   ========================================= */
+.sky-container { width: 100%; height: 500px; position: relative; border-radius: 20px; border: 4px solid var(--melody-blue); overflow: hidden; background: linear-gradient(to bottom, #87CEEB, #B0E0E6, #FFF0F5); cursor: pointer; }
+.sky-svg { width: 100%; height: 100%; display: block; }
+.cloud-message { position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%); background: rgba(255, 255, 255, 0.9); backdrop-filter: blur(10px); border: 3px solid var(--melody-dark-pink); padding: 15px 30px; border-radius: 20px; color: var(--melody-text); font-weight: bold; text-align: center; max-width: 90%; font-size: 1.1rem; display: none; z-index: 50; animation: popIn 0.4s; }
+@keyframes popIn { 0% { transform: translateX(-50%) scale(0.8); opacity: 0; } 100% { transform: translateX(-50%) scale(1); opacity: 1; } }
+
+/* =========================================
+   اللعبة 2: تجميع القطرات
+   ========================================= */
+.rain-game-container { width: 100%; height: 500px; position: relative; border-radius: 20px; border: 4px solid var(--melody-blue); overflow: hidden; background: linear-gradient(to bottom, #708090, #4682B4); }
+.rain-score { position: absolute; top: 15px; right: 15px; background: rgba(255,255,255,0.9); padding: 10px 20px; border-radius: 20px; font-weight: bold; color: var(--melody-dark-pink); border: 2px solid var(--melody-pink); z-index: 10; }
+.rain-drop { position: absolute; font-size: 2rem; cursor: pointer; animation: fallRain linear forwards; }
+@keyframes fallRain { 0% { transform: translateY(-50px); opacity: 1; } 100% { transform: translateY(550px); opacity: 0; } }
+.rain-start-btn { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: var(--melody-dark-pink); color: #fff; border: 4px solid #fff; padding: 15px 40px; border-radius: 30px; font-weight: bold; cursor: pointer; font-family: var(--font-main); font-size: 1.2rem; z-index: 20; }
+
+/* =========================================
+   اللعبة 3: رسائل الغيوم
+   ========================================= */
+.cloud-messages-container { background: #fff; border: 4px solid var(--melody-pink); border-radius: 25px; padding: 40px; text-align: center; width: 100%; max-width: 600px; box-shadow: var(--shadow-cute); }
+.cloud-message-text { font-size: 1.3rem; line-height: 1.8; color: var(--melody-text); font-weight: bold; margin-bottom: 20px; min-height: 100px; }
+.cloud-btn { background: var(--melody-dark-pink); color: #fff; border: none; padding: 15px 40px; border-radius: 30px; font-weight: bold; cursor: pointer; font-family: var(--font-main); font-size: 1.2rem; transition: 0.3s; }
+.cloud-btn:hover { transform: scale(1.05); background: #FF1493; }
+
+/* النافذة المنبثقة */
+.modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(255, 240, 245, 0.95); backdrop-filter: blur(5px); z-index: 2000; display: none; justify-content: center; align-items: center; padding: 20px; }
+.modal-content { background: #fff; border: 4px solid var(--melody-dark-pink); border-radius: 25px; padding: 30px; max-width: 500px; width: 100%; text-align: center; position: relative; box-shadow: 0 15px 35px rgba(255,105,180,0.3); animation: popIn 0.4s; }
+.modal-content h3 { color: var(--melody-dark-pink); margin-bottom: 15px; font-size: 1.5rem; }
+.modal-content p { font-size: 1.2rem; line-height: 1.8; color: var(--melody-text); margin-bottom: 20px; font-weight: bold; }
+.close-modal { position: absolute; top: 10px; left: 10px; background: var(--melody-pink); border: none; color: #fff; width: 35px; height: 35px; border-radius: 50%; cursor: pointer; font-weight: bold; font-size: 1.2rem; }
+
+@media (max-width: 768px) {
+    .header-title h1 { font-size: 1.6rem; }
+    .sky-container, .rain-game-container { height: 400px; }
+}
+</style>
+</head>
+<body>
+
+<div class="scroll-wrapper">
+    <div class="header-title">
+        <h1>☁️ غرفة الغيوم ☁️</h1>
+        <p>سماء من الغيوم والرسائل</p>
+    </div>
+
+    <div class="tabs-container">
+        <button class="tab-btn active" onclick="switchTab(1)">☁️ السماء</button>
+        <button class="tab-btn" onclick="switchTab(2)">🌧️ المطر</button>
+        <button class="tab-btn" onclick="switchTab(3)">💌 رسائل الغيوم</button>
+    </div>
+
+    <!-- اللعبة 1: السماء -->
+    <div id="game1" class="game-container">
+        <div class="sky-container" id="sky-container">
+            <svg class="sky-svg" viewBox="0 0 800 500" preserveAspectRatio="xMidYMid slice">
+                <defs>
+                    <linearGradient id="skyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" stop-color="#87CEEB" />
+                        <stop offset="50%" stop-color="#B0E0E6" />
+                        <stop offset="100%" stop-color="#FFF0F5" />
+                    </linearGradient>
+                    <radialGradient id="sunGrad" cx="50%" cy="50%" r="50%">
+                        <stop offset="0%" stop-color="#FFFACD" />
+                        <stop offset="50%" stop-color="#FFD700" />
+                        <stop offset="100%" stop-color="#FFA500" stop-opacity="0" />
+                    </radialGradient>
+                    <filter id="cloudBlur">
+                        <feGaussianBlur stdDeviation="2" />
+                    </filter>
+                </defs>
+                
+                <!-- السماء -->
+                <rect x="0" y="0" width="800" height="500" fill="url(#skyGrad)" />
+                
+                <!-- الشمس -->
+                <circle cx="650" cy="100" r="60" fill="url(#sunGrad)" opacity="0.9">
+                    <animate attributeName="r" values="60;65;60" dur="4s" repeatCount="indefinite" />
+                </circle>
+                
+                <!-- الغيوم -->
+                <g filter="url(#cloudBlur)">
+                    <!-- غيمة 1 -->
+                    <g>
+                        <animateTransform attributeName="transform" type="translate" values="0,0;80,0;0,0" dur="20s" repeatCount="indefinite" />
+                        <ellipse cx="150" cy="150" rx="70" ry="35" fill="#FFFFFF" opacity="0.9" />
+                        <ellipse cx="200" cy="140" rx="50" ry="30" fill="#FFFFFF" opacity="0.9" />
+                        <ellipse cx="100" cy="140" rx="45" ry="25" fill="#FFFFFF" opacity="0.9" />
+                    </g>
+                    <!-- غيمة 2 -->
+                    <g>
+                        <animateTransform attributeName="transform" type="translate" values="0,0;-60,0;0,0" dur="25s" repeatCount="indefinite" />
+                        <ellipse cx="500" cy="200" rx="80" ry="40" fill="#FFFFFF" opacity="0.8" />
+                        <ellipse cx="560" cy="190" rx="55" ry="30" fill="#FFFFFF" opacity="0.8" />
+                        <ellipse cx="440" cy="190" rx="50" ry="28" fill="#FFFFFF" opacity="0.8" />
+                    </g>
+                    <!-- غيمة 3 -->
+                    <g>
+                        <animateTransform attributeName="transform" type="translate" values="0,0;50,0;0,0" dur="30s" repeatCount="indefinite" />
+                        <ellipse cx="300" cy="300" rx="60" ry="30" fill="#FFFFFF" opacity="0.7" />
+                        <ellipse cx="350" cy="290" rx="45" ry="25" fill="#FFFFFF" opacity="0.7" />
+                    </g>
+                </g>
+            </svg>
+            <div class="cloud-message" id="cloud-message"></div>
+        </div>
+    </div>
+
+    <!-- اللعبة 2: المطر -->
+    <div id="game2" class="game-container hidden">
+        <div class="rain-game-container" id="rain-game-container">
+            <div class="rain-score">💧 القطرات: <span id="rain-score">0</span></div>
+            <button class="rain-start-btn" id="rain-start-btn" onclick="startRainGame()">🌧️ ابدئي اللعبة</button>
+        </div>
+    </div>
+
+    <!-- اللعبة 3: رسائل الغيوم -->
+    <div id="game3" class="game-container hidden">
+        <div class="cloud-messages-container">
+            <div class="cloud-message-text" id="cloud-message-text">اضغطي الزر لتقرأي رسالة من الغيوم...</div>
+            <button class="cloud-btn" onclick="showCloudMessage()">☁️ اقرأي رسالة</button>
+        </div>
+    </div>
+</div>
+
+<script>
+// =========================================
+// إدارة التبويبات
+// =========================================
+function switchTab(tabNum) {
+    document.querySelectorAll('.tab-btn').forEach((btn, index) => {
+        btn.classList.toggle('active', index === tabNum - 1);
+    });
+    for (let i = 1; i <= 3; i++) {
+        document.getElementById(`game${i}`).classList.toggle('hidden', i !== tabNum);
+    }
+}
+
+// =========================================
+// اللعبة 1: السماء
+// =========================================
+const cloudMessages = [
+    '☁️ الغيمة تقول: "أنتِ مثل الغيمة، خفيفة ولطيفة، وتنورين سماء حياة كل من حولك."',
+    '☁️ الغيمة تقول: "لا تخافين من العواصف، فهي تجعل السماء أنقى وأجمل."',
+    '☁️ الغيمة تقول: "أتمنى لكِ أيام مليانة سعادة، مثل السماء الصافية."',
+    '☁️ الغيمة تقول: "أنتِ أجمل من كل الغيوم اللي في السماء، وأحلى من كل المطر."',
+    '☁️ الغيمة تقول: "ربي يبعد عنكِ كل الحزن، ويجعل أيامك كلها فرح."'
+];
+
+document.getElementById('sky-container').addEventListener('click', (e) => {
+    if (e.target.closest('svg')) {
+        const msgEl = document.getElementById('cloud-message');
+        msgEl.innerText = cloudMessages[Math.floor(Math.random() * cloudMessages.length)];
+        msgEl.style.display = 'block';
+        confetti({ particleCount: 50, spread: 60, origin: { y: 0.6 }, colors: ['#87CEEB', '#FFFFFF', '#FFB6C1'] });
+        setTimeout(() => msgEl.style.display = 'none', 4000);
+    }
+});
+
+// =========================================
+// اللعبة 2: المطر
+// =========================================
+let rainScore = 0;
+let rainInterval;
+
+function startRainGame() {
+    const container = document.getElementById('rain-game-container');
+    const btn = document.getElementById('rain-start-btn');
+    btn.style.display = 'none';
+    rainScore = 0;
+    document.getElementById('rain-score').innerText = rainScore;
+    
+    if (rainInterval) clearInterval(rainInterval);
+    
+    rainInterval = setInterval(() => {
+        const drop = document.createElement('div');
+        drop.className = 'rain-drop';
+        drop.innerText = '💧';
+        drop.style.left = Math.random() * 95 + '%';
+        drop.style.top = '-50px';
+        const duration = Math.random() * 2 + 2;
+        drop.style.animationDuration = duration + 's';
+        
+        drop.onclick = () => {
+            rainScore++;
+            document.getElementById('rain-score').innerText = rainScore;
+            drop.remove();
+            confetti({ particleCount: 10, spread: 30, origin: { x: drop.offsetLeft / window.innerWidth, y: 0.5 } });
+        };
+        
+        setTimeout(() => drop.remove(), duration * 1000);
+        container.appendChild(drop);
+    }, 400);
+    
+    setTimeout(() => {
+        clearInterval(rainInterval);
+        alert(`انتهت اللعبة! جمعتي ${rainScore} قطرة 💧`);
+        btn.style.display = 'block';
+    }, 20000); // 20 ثانية
+}
+
+// =========================================
+// اللعبة 3: رسائل الغيوم
+// =========================================
+const messages = [
+    '☁️ رسالة من الغيوم: "يا حوراء، أنتِ مثل الغيمة البيضاء، نقية وطيبة. أتمنى لكِ حياة مليانة سعادة وسلام."',
+    '☁️ رسالة من الغيوم: "كل غيمة تحمل لكِ رسالة حب، وكل قطرة مطر تحمل لكِ دعاء بالخير."',
+    '☁️ رسالة من الغيوم: "لا تخافين من الأيام الممطرة، فهي تخلي الأرض أجمل. وأنتِ كمان، خلي أيامك الصعبة تخليك أقوى."',
+    '☁️ رسالة من الغيوم: "أنتِ أجمل من كل الغيوم، وأحلى من كل المطر، وأغلى من كل شي في الدنيا."'
+];
+
+function showCloudMessage() {
+    const textEl = document.getElementById('cloud-message-text');
+    textEl.innerText = messages[Math.floor(Math.random() * messages.length)];
+    confetti({ particleCount: 80, spread: 60, origin: { y: 0.6 }, colors: ['#87CEEB', '#FFFFFF', '#FFB6C1'] });
+}
+
+// =========================================
+// إغلاق النافذة
+// =========================================
+function closeModal() {
+    document.getElementById('cloud-modal').style.display = 'none';
+}
+
+// بدء التوليد
+window.onload = () => {
+    // السماء تعمل تلقائياً
+};
+</script>
+</body>
+</html>

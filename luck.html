@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+<style>
+:root { --melody-pink: #FFB6C1; --melody-dark-pink: #FF69B4; --melody-light-pink: #FFF0F5; --melody-text: #5C3A4D; --melody-gold: #FFD700; --melody-purple: #DDA0DD; --melody-blue: #87CEEB; --melody-green: #90EE90; --font-main: 'Cairo', sans-serif; --shadow-cute: 0 10px 25px rgba(255, 105, 180, 0.3); }
+* { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
+body, html { width: 100%; height: 100%; overflow-y: auto; overflow-x: hidden; font-family: var(--font-main); background: transparent; color: var(--melody-text); scroll-behavior: smooth; }
+::-webkit-scrollbar { width: 10px; }
+::-webkit-scrollbar-track { background: #FFF0F5; }
+::-webkit-scrollbar-thumb { background: var(--melody-pink); border-radius: 10px; }
+::-webkit-scrollbar-thumb:hover { background: var(--melody-dark-pink); }
+.scroll-wrapper { width: 100%; min-height: 100%; display: flex; flex-direction: column; align-items: center; padding: 20px; padding-bottom: 80px; position: relative; z-index: 10; }
+.header-title { text-align: center; margin-top: 10px; margin-bottom: 20px; z-index: 10; animation: bounceIn 0.8s; }
+@keyframes bounceIn { 0% { transform: scale(0.5); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+.header-title h1 { font-size: 2.2rem; color: var(--melody-dark-pink); text-shadow: 2px 2px 0px #fff, 0 0 20px rgba(255,105,180,0.5); background: rgba(255, 255, 255, 0.9); display: inline-block; padding: 10px 40px; border-radius: 30px; border: 3px dashed var(--melody-pink); animation: floatSoft 4s ease-in-out infinite; }
+@keyframes floatSoft { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+.header-title p { font-size: 1.1rem; color: var(--melody-text); margin-top: 15px; font-weight: bold; background: rgba(255,255,255,0.8); padding: 5px 15px; border-radius: 10px; display: inline-block;}
+.tabs-container { display: flex; gap: 10px; margin-bottom: 30px; background: rgba(255,255,255,0.9); padding: 10px; border-radius: 25px; border: 3px solid var(--melody-pink); z-index: 100; flex-wrap: wrap; justify-content: center; box-shadow: var(--shadow-cute); }
+.tab-btn { background: #fff; border: 2px solid var(--melody-pink); color: var(--melody-text); padding: 10px 20px; border-radius: 20px; font-weight: 900; font-family: var(--font-main); cursor: pointer; transition: 0.3s; font-size: 0.9rem; }
+.tab-btn.active { background: var(--melody-dark-pink); color: #fff; transform: scale(1.05); box-shadow: 0 5px 15px rgba(255,105,180,0.5); }
+.tab-btn:hover { transform: scale(1.05); }
+.game-container { width: 100%; max-width: 1000px; display: flex; flex-direction: column; align-items: center; margin-bottom: 40px; min-height: 400px; }
+.hidden { display: none !important; }
+
+.luck-container { background: linear-gradient(135deg, #FFF0F5, #FFB6C1); border: 4px solid var(--melody-dark-pink); border-radius: 25px; padding: 30px 20px; width: 100%; box-shadow: var(--shadow-cute); display: flex; flex-direction: column; align-items: center; min-height: 600px; }
+
+.wheel-container { position: relative; width: 300px; height: 300px; margin-bottom: 30px; }
+.wheel-svg { width: 100%; height: 100%; transition: transform 3s cubic-bezier(0.17, 0.67, 0.12, 0.99); }
+.wheel-pointer { position: absolute; top: -20px; left: 50%; transform: translateX(-50%); font-size: 3rem; z-index: 10; }
+.spin-btn { background: var(--melody-dark-pink); color: #fff; border: 4px solid #fff; padding: 15px 40px; border-radius: 30px; font-weight: bold; cursor: pointer; font-family: var(--font-main); font-size: 1.2rem; transition: 0.3s; box-shadow: 0 5px 15px rgba(255,105,180,0.4); }
+.spin-btn:hover { transform: scale(1.05); background: #FF1493; }
+.result-display { font-size: 1.5rem; font-weight: bold; color: var(--melody-dark-pink); margin-top: 20px; min-height: 50px; text-align: center; }
+
+.dice-container { display: flex; gap: 30px; margin-bottom: 30px; }
+.dice-svg { width: 120px; height: 120px; }
+
+.card-container { position: relative; width: 200px; height: 280px; margin-bottom: 30px; perspective: 1000px; }
+.card { width: 100%; height: 100%; position: relative; transform-style: preserve-3d; transition: transform 1s; cursor: pointer; }
+.card.flipped { transform: rotateY(180deg); }
+.card-face { position: absolute; width: 100%; height: 100%; backface-visibility: hidden; border-radius: 20px; display: flex; justify-content: center; align-items: center; font-size: 4rem; border: 4px solid var(--melody-gold); }
+.card-front { background: linear-gradient(135deg, #FF69B4, #FFB6C1); }
+.card-back { background: #fff; transform: rotateY(180deg); flex-direction: column; font-size: 1.2rem; text-align: center; padding: 20px; }
+
+.slot-machine { background: #fff; border: 4px solid var(--melody-gold); border-radius: 25px; padding: 30px; display: flex; flex-direction: column; align-items: center; box-shadow: var(--shadow-cute); }
+.slot-display { display: flex; gap: 15px; margin-bottom: 20px; }
+.slot-reel { width: 80px; height: 100px; background: var(--melody-light-pink); border: 3px solid var(--melody-gold); border-radius: 15px; display: flex; justify-content: center; align-items: center; font-size: 3rem; }
+.slot-btn { background: var(--melody-dark-pink); color: #fff; border: none; padding: 15px 40px; border-radius: 30px; font-weight: bold; cursor: pointer; font-family: var(--font-main); font-size: 1.2rem; transition: 0.3s; }
+.slot-btn:hover { background: #FF1493; transform: scale(1.05); }
+
+@media (max-width: 768px) { .header-title h1 { font-size: 1.6rem; } .wheel-container { width: 250px; height: 250px; } }
+</style>
+</head>
+<body>
+
+<div class="scroll-wrapper">
+    <div class="header-title">
+        <h1>🍀 غرفة الحظ 🍀</h1>
+        <p>جربي حظك!</p>
+    </div>
+
+    <div class="tabs-container">
+        <button class="tab-btn active" onclick="switchTab(1)">🎡 عجلة الحظ</button>
+        <button class="tab-btn" onclick="switchTab(2)">🎲 النرد</button>
+        <button class="tab-btn" onclick="switchTab(3)">🃏 البطاقة</button>
+        <button class="tab-btn" onclick="switchTab(4)">🎰 ماكينة الحظ</button>
+    </div>
+
+    <!-- 1. عجلة الحظ -->
+    <div id="game1" class="game-container">
+        <div class="luck-container">
+            <div class="wheel-container">
+                <div class="wheel-pointer">▼</div>
+                <svg class="wheel-svg" id="wheel-svg" viewBox="0 0 300 300">
+                    <circle cx="150" cy="150" r="140" fill="#FF69B4" stroke="#FFD700" stroke-width="5" />
+                    <path d="M 150 150 L 150 10 A 140 140 0 0 1 290 150 Z" fill="#FFB6C1" />
+                    <path d="M 150 150 L 290 150 A 140 140 0 0 1 150 290 Z" fill="#87CEEB" />
+                    <path d="M 150 150 L 150 290 A 140 140 0 0 1 10 150 Z" fill="#90EE90" />
+                    <path d="M 150 150 L 10 150 A 140 140 0 0 1 150 10 Z" fill="#DDA0DD" />
+                    <circle cx="150" cy="150" r="20" fill="#FFD700" stroke="#FFA500" stroke-width="3" />
+                    <text x="150" y="40" text-anchor="middle" font-size="16" fill="#fff" font-weight="bold">هدية</text>
+                    <text x="250" y="155" text-anchor="middle" font-size="16" fill="#fff" font-weight="bold">حب</text>
+                    <text x="150" y="280" text-anchor="middle" font-size="16" fill="#fff" font-weight="bold">سعادة</text>
+                    <text x="50" y="155" text-anchor="middle" font-size="16" fill="#fff" font-weight="bold">نجاح</text>
+                </svg>
+            </div>
+            <button class="spin-btn" onclick="spinWheel()">🎡 دوري العجلة</button>
+            <div class="result-display" id="wheel-result"></div>
+        </div>
+    </div>
+
+    <!-- 2. النرد -->
+    <div id="game2" class="game-container hidden">
+        <div class="luck-container">
+            <div class="dice-container">
+                <svg class="dice-svg" viewBox="0 0 100 100">
+                    <rect x="10" y="10" width="80" height="80" rx="15" fill="#fff" stroke="#FF69B4" stroke-width="4" id="dice1-face" />
+                    <text x="50" y="65" text-anchor="middle" font-size="50" font-weight="bold" fill="#FF69B4" id="dice1-text">?</text>
+                </svg>
+                <svg class="dice-svg" viewBox="0 0 100 100">
+                    <rect x="10" y="10" width="80" height="80" rx="15" fill="#fff" stroke="#FF69B4" stroke-width="4" id="dice2-face" />
+                    <text x="50" y="65" text-anchor="middle" font-size="50" font-weight="bold" fill="#FF69B4" id="dice2-text">?</text>
+                </svg>
+            </div>
+            <button class="spin-btn" onclick="rollDice()">🎲 ارمي النرد</button>
+            <div class="result-display" id="dice-result"></div>
+        </div>
+    </div>
+
+    <!-- 3. البطاقة -->
+    <div id="game3" class="game-container hidden">
+        <div class="luck-container">
+            <div class="card-container">
+                <div class="card" id="luck-card" onclick="flipCard()">
+                    <div class="card-face card-front">🃏</div>
+                    <div class="card-face card-back" id="card-back-content">?</div>
+                </div>
+            </div>
+            <div class="result-display" id="card-result">اضغطي على البطاقة لتكشف حظك</div>
+        </div>
+    </div>
+
+    <!-- 4. ماكينة الحظ -->
+    <div id="game4" class="game-container hidden">
+        <div class="luck-container">
+            <div class="slot-machine">
+                <div class="slot-display">
+                    <div class="slot-reel" id="reel1">🍒</div>
+                    <div class="slot-reel" id="reel2">🍒</div>
+                    <div class="slot-reel" id="reel3">🍒</div>
+                </div>
+                <button class="slot-btn" onclick="spinSlot()">🎰 جربي حظك</button>
+            </div>
+            <div class="result-display" id="slot-result"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+let isSpinning = false;
+
+function switchTab(tabNum) {
+    document.querySelectorAll('.tab-btn').forEach((btn, index) => {
+        btn.classList.toggle('active', index === tabNum - 1);
+    });
+    for (let i = 1; i <= 4; i++) {
+        document.getElementById(`game${i}`).classList.toggle('hidden', i !== tabNum);
+    }
+}
+
+function spinWheel() {
+    if (isSpinning) return;
+    isSpinning = true;
+    const wheel = document.getElementById('wheel-svg');
+    const randomDeg = Math.floor(Math.random() * 360) + 720;
+    wheel.style.transform = `rotate(${randomDeg}deg)`;
+    
+    setTimeout(() => {
+        const result = document.getElementById('wheel-result');
+        const results = ['🎁 هدية سعيدة!', '❤️ حب كبير!', '😊 سعادة لا تنتهي!', '🏆 نجاح باهر!'];
+        const randomResult = results[Math.floor(Math.random() * results.length)];
+        result.innerText = `حظك اليوم: ${randomResult}`;
+        confetti({ particleCount: 150, spread: 100, origin: { y: 0.6 } });
+        isSpinning = false;
+    }, 3000);
+}
+
+function rollDice() {
+    const d1 = document.getElementById('dice1-text');
+    const d2 = document.getElementById('dice2-text');
+    const result = document.getElementById('dice-result');
+    
+    let count = 0;
+    const interval = setInterval(() => {
+        d1.innerText = Math.floor(Math.random() * 6) + 1;
+        d2.innerText = Math.floor(Math.random() * 6) + 1;
+        count++;
+        if (count > 10) {
+            clearInterval(interval);
+            const final1 = parseInt(d1.innerText);
+            const final2 = parseInt(d2.innerText);
+            result.innerText = `النتيجة: ${final1} + ${final2} = ${final1 + final2}`;
+            confetti({ particleCount: 50, spread: 60, origin: { y: 0.6 } });
+        }
+    }, 100);
+}
+
+const cards = [
+    { icon: '🌟', text: 'حظ عالي جداً! كل شي راح يكون حلو.' },
+    { icon: '💖', text: 'حب وسعادة قادمين نحوك.' },
+    { icon: '🍀', text: 'الحظ حليفك اليوم.' },
+    { icon: '🎁', text: 'مفاجأة سعيدة بانتظارك.' },
+    { icon: '🌈', text: 'أيامك القادمة مليانة ألوان.' }
+];
+
+function flipCard() {
+    const card = document.getElementById('luck-card');
+    if (card.classList.contains('flipped')) {
+        card.classList.remove('flipped');
+        setTimeout(() => {
+            document.getElementById('card-back-content').innerHTML = '?';
+        }, 300);
+        return;
+    }
+    
+    const randomCard = cards[Math.floor(Math.random() * cards.length)];
+    document.getElementById('card-back-content').innerHTML = `${randomCard.icon}<br><span style="font-size: 0.9rem;">${randomCard.text}</span>`;
+    card.classList.add('flipped');
+    confetti({ particleCount: 80, spread: 80, origin: { y: 0.6 } });
+}
+
+const slotIcons = ['🍒', '🍋', '🍇', '🍉', '⭐', '💎'];
+let isSlotSpinning = false;
+
+function spinSlot() {
+    if (isSlotSpinning) return;
+    isSlotSpinning = true;
+    
+    const reels = [document.getElementById('reel1'), document.getElementById('reel2'), document.getElementById('reel3')];
+    const result = document.getElementById('slot-result');
+    result.innerText = '';
+    
+    let count = 0;
+    const interval = setInterval(() => {
+        reels.forEach(r => r.innerText = slotIcons[Math.floor(Math.random() * slotIcons.length)]);
+        count++;
+        if (count > 15) {
+            clearInterval(interval);
+            const finalIcons = reels.map(r => r.innerText);
+            if (finalIcons[0] === finalIcons[1] && finalIcons[1] === finalIcons[2]) {
+                result.innerText = `🎉 جاكبوت! ربحتي ${finalIcons[0]}${finalIcons[0]}${finalIcons[0]}`;
+                confetti({ particleCount: 300, spread: 150, origin: { y: 0.6 } });
+            } else if (finalIcons[0] === finalIcons[1] || finalIcons[1] === finalIcons[2] || finalIcons[0] === finalIcons[2]) {
+                result.innerText = `😊 زوجين! ربحتي ${finalIcons[1]}${finalIcons[1]}`;
+                confetti({ particleCount: 100, spread: 80, origin: { y: 0.6 } });
+            } else {
+                result.innerText = '😢 حاولي مرة ثانية!';
+            }
+            isSlotSpinning = false;
+        }
+    }, 100);
+}
+</script>
+</body>
+</html>

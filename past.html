@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+<style>
+:root { --melody-pink: #FFB6C1; --melody-dark-pink: #FF69B4; --melody-light-pink: #FFF0F5; --melody-text: #5C3A4D; --melody-gold: #FFD700; --melody-purple: #DDA0DD; --melody-blue: #87CEEB; --melody-green: #90EE90; --font-main: 'Cairo', sans-serif; --shadow-cute: 0 10px 25px rgba(255, 105, 180, 0.3); }
+* { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
+body, html { width: 100%; height: 100%; overflow-y: auto; overflow-x: hidden; font-family: var(--font-main); background: transparent; color: var(--melody-text); scroll-behavior: smooth; }
+::-webkit-scrollbar { width: 10px; }
+::-webkit-scrollbar-track { background: #FFF0F5; }
+::-webkit-scrollbar-thumb { background: var(--melody-pink); border-radius: 10px; }
+::-webkit-scrollbar-thumb:hover { background: var(--melody-dark-pink); }
+.scroll-wrapper { width: 100%; min-height: 100%; display: flex; flex-direction: column; align-items: center; padding: 20px; padding-bottom: 80px; position: relative; z-index: 10; }
+.header-title { text-align: center; margin-top: 10px; margin-bottom: 20px; z-index: 10; animation: bounceIn 0.8s; }
+@keyframes bounceIn { 0% { transform: scale(0.5); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+.header-title h1 { font-size: 2.2rem; color: var(--melody-dark-pink); text-shadow: 2px 2px 0px #fff, 0 0 20px rgba(255,105,180,0.5); background: rgba(255, 255, 255, 0.9); display: inline-block; padding: 10px 40px; border-radius: 30px; border: 3px dashed var(--melody-pink); animation: floatSoft 4s ease-in-out infinite; }
+@keyframes floatSoft { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+.header-title p { font-size: 1.1rem; color: var(--melody-text); margin-top: 15px; font-weight: bold; background: rgba(255,255,255,0.8); padding: 5px 15px; border-radius: 10px; display: inline-block;}
+.museum-container { width: 100%; max-width: 1000px; display: flex; flex-direction: column; align-items: center; background: linear-gradient(135deg, #F5DEB3, #DEB887); border: 4px solid var(--melody-gold); border-radius: 25px; padding: 30px 20px; box-shadow: var(--shadow-cute); min-height: 600px; }
+.hall-selection { display: flex; flex-wrap: wrap; gap: 15px; justify-content: center; margin-bottom: 30px; }
+.hall-btn { background: #fff; border: 3px solid var(--melody-gold); color: var(--melody-text); padding: 15px 25px; border-radius: 20px; font-weight: bold; cursor: pointer; font-family: var(--font-main); font-size: 1.1rem; transition: 0.3s; }
+.hall-btn:hover { transform: scale(1.05); background: var(--melody-gold); color: #fff; }
+.hall-btn.active { background: var(--melody-gold); color: #fff; }
+.exhibits-grid { display: none; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; width: 100%; max-width: 800px; }
+.exhibits-grid.active { display: grid; }
+.exhibit-card { background: #fff; border: 3px solid var(--melody-gold); border-radius: 20px; padding: 20px; text-align: center; cursor: pointer; transition: 0.3s; box-shadow: var(--shadow-cute); }
+.exhibit-card:hover { transform: translateY(-5px) scale(1.05); box-shadow: 0 15px 30px rgba(255,215,0,0.4); }
+.exhibit-svg { width: 100px; height: 100px; margin-bottom: 10px; }
+.exhibit-card h4 { color: var(--melody-dark-pink); font-size: 1rem; }
+.modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(255, 240, 245, 0.95); backdrop-filter: blur(5px); z-index: 2000; display: none; justify-content: center; align-items: center; padding: 20px; }
+.modal-content { background: #fff; border: 4px solid var(--melody-dark-pink); border-radius: 25px; padding: 30px; max-width: 500px; width: 100%; text-align: center; position: relative; box-shadow: 0 15px 35px rgba(255,105,180,0.3); animation: popIn 0.4s; }
+@keyframes popIn { 0% { transform: scale(0.8); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+.modal-content h3 { color: var(--melody-dark-pink); margin-bottom: 15px; font-size: 1.5rem; }
+.modal-content p { font-size: 1.2rem; line-height: 1.8; color: var(--melody-text); margin-bottom: 20px; font-weight: bold; }
+.close-modal { position: absolute; top: 10px; left: 10px; background: var(--melody-pink); border: none; color: #fff; width: 35px; height: 35px; border-radius: 50%; cursor: pointer; font-weight: bold; font-size: 1.2rem; }
+@media (max-width: 768px) { .header-title h1 { font-size: 1.6rem; } }
+</style>
+</head>
+<body>
+
+<div class="scroll-wrapper">
+    <div class="header-title">
+        <h1>🏛️ غرفة الماضي 🏛️</h1>
+        <p>متحف الذكريات التفاعلي</p>
+    </div>
+
+    <div class="museum-container">
+        <div class="hall-selection">
+            <button class="hall-btn active" onclick="showHall('toys')">🧸 قاعة الألعاب</button>
+            <button class="hall-btn" onclick="showHall('school')">🏫 قاعة المدرسة</button>
+            <button class="hall-btn" onclick="showHall('family')">👨‍👩‍👧 قاعة العائلة</button>
+        </div>
+
+        <div class="exhibits-grid active" id="hall-toys">
+            <div class="exhibit-card" onclick="showExhibit('toy1')">
+                <svg class="exhibit-svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="#FFB6C1" stroke="#FF69B4" stroke-width="3" /><circle cx="35" cy="40" r="8" fill="#000" /><circle cx="65" cy="40" r="8" fill="#000" /><path d="M 35 65 Q 50 80 65 65" fill="none" stroke="#000" stroke-width="4" stroke-linecap="round" /></svg>
+                <h4>الدمية الأولى</h4>
+            </div>
+            <div class="exhibit-card" onclick="showExhibit('toy2')">
+                <svg class="exhibit-svg" viewBox="0 0 100 100"><rect x="20" y="40" width="60" height="40" fill="#87CEEB" stroke="#000080" stroke-width="3" /><circle cx="35" cy="70" r="10" fill="#333" /><circle cx="65" cy="70" r="10" fill="#333" /><rect x="30" y="25" width="40" height="15" fill="#FFD700" /></svg>
+                <h4>السيارة الحمراء</h4>
+            </div>
+            <div class="exhibit-card" onclick="showExhibit('toy3')">
+                <svg class="exhibit-svg" viewBox="0 0 100 100"><rect x="30" y="30" width="40" height="40" fill="#FFD700" stroke="#FFA500" stroke-width="3" /><rect x="40" y="40" width="20" height="20" fill="#FF69B4" /><path d="M 20 50 Q 30 30 40 50" fill="none" stroke="#FFA500" stroke-width="3" /></svg>
+                <h4>المكعبات</h4>
+            </div>
+        </div>
+
+        <div class="exhibits-grid" id="hall-school">
+            <div class="exhibit-card" onclick="showExhibit('school1')">
+                <svg class="exhibit-svg" viewBox="0 0 100 100"><rect x="20" y="20" width="60" height="70" fill="#FFF" stroke="#000" stroke-width="3" /><line x1="30" y1="35" x2="70" y2="35" stroke="#000" stroke-width="2" /><line x1="30" y1="45" x2="70" y2="45" stroke="#000" stroke-width="2" /><line x1="30" y1="55" x2="70" y2="55" stroke="#000" stroke-width="2" /><line x1="30" y1="65" x2="70" y2="65" stroke="#000" stroke-width="2" /></svg>
+                <h4>الدفتر القديم</h4>
+            </div>
+            <div class="exhibit-card" onclick="showExhibit('school2')">
+                <svg class="exhibit-svg" viewBox="0 0 100 100"><rect x="10" y="30" width="80" height="40" fill="#8B4513" stroke="#5C3A21" stroke-width="3" /><line x1="20" y1="50" x2="80" y2="50" stroke="#FFD700" stroke-width="3" /></svg>
+                <h4>المسطرة الخشبية</h4>
+            </div>
+            <div class="exhibit-card" onclick="showExhibit('school3')">
+                <svg class="exhibit-svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="35" fill="none" stroke="#000" stroke-width="3" /><circle cx="50" cy="50" r="5" fill="#FF0000" /><line x1="50" y1="50" x2="50" y2="20" stroke="#000" stroke-width="2" /><line x1="50" y1="50" x2="75" y2="50" stroke="#000" stroke-width="2" /></svg>
+                <h4>الساعة الحائطية</h4>
+            </div>
+        </div>
+
+        <div class="exhibits-grid" id="hall-family">
+            <div class="exhibit-card" onclick="showExhibit('family1')">
+                <svg class="exhibit-svg" viewBox="0 0 100 100"><rect x="20" y="20" width="60" height="60" fill="#FFFACD" stroke="#FFD700" stroke-width="3" /><circle cx="50" cy="45" r="15" fill="#FF69B4" /><path d="M 30 70 Q 50 80 70 70" fill="none" stroke="#FF69B4" stroke-width="3" /></svg>
+                <h4>صورة العائلة</h4>
+            </div>
+            <div class="exhibit-card" onclick="showExhibit('family2')">
+                <svg class="exhibit-svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="35" fill="#FFD700" stroke="#FFA500" stroke-width="3" /><circle cx="50" cy="50" r="20" fill="#FFF" /><circle cx="50" cy="50" r="10" fill="#FFA500" /></svg>
+                <h4>الطبق الذهبي</h4>
+            </div>
+            <div class="exhibit-card" onclick="showExhibit('family3')">
+                <svg class="exhibit-svg" viewBox="0 0 100 100"><rect x="25" y="20" width="50" height="60" fill="#FFF" stroke="#8B4513" stroke-width="3" /><line x1="30" y1="30" x2="70" y2="30" stroke="#8B4513" stroke-width="2" /><line x1="30" y1="40" x2="70" y2="40" stroke="#8B4513" stroke-width="2" /></svg>
+                <h4>دفتر الوصفات</h4>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="past-modal">
+    <div class="modal-content">
+        <button class="close-modal" onclick="closeModal()">×</button>
+        <h3 id="modal-title"></h3>
+        <p id="modal-text"></p>
+    </div>
+</div>
+
+<script>
+const exhibitData = {
+    toy1: { title: '🧸 الدمية الأولى', text: 'هذي كانت أول دمية عندج. كنتي تلعبين بيها كل يوم، وتنامين جنبها. ذكريات حلوة ما تنتسي.' },
+    toy2: { title: '🚗 السيارة الحمراء', text: 'السيارة اللي كنتي تاخذينها لكل مكان. كنتي تسوقينها في الحوش وتتخيلين إنها سيارة حقيقية.' },
+    toy3: { title: '🧱 المكعبات', text: 'المكعبات اللي كنتي تبينين بيها بيوت وقصور. كنتي تبدعين وتخترعين أشكال جديدة كل يوم.' },
+    school1: { title: '📓 الدفتر القديم', text: 'الدفتر اللي كنتي تكتبين بيه واجباتج، وترسمين على هامشه قلوب وورود. ذكريات المدرسة الحلوة.' },
+    school2: { title: '📏 المسطرة الخشبية', text: 'المسطرة اللي كنتي تستعيرينها من صديقتج كل يوم. كانت سبب صداقة قوية بيناتكم.' },
+    school3: { title: '🕰️ الساعة الحائطية', text: 'الساعة اللي كنتي تنتظرين عقاربها تتحرك عشان تطلعين للفسحة. كانت أطول حصص بحياتج!' },
+    family1: { title: '📸 صورة العائلة', text: 'أجمل صورة تجمع كل العائلة. كل ما تشوفينها تبتسمين وتتذكرين ذيك الأيام الحلوة.' },
+    family2: { title: '🏆 الطبق الذهبي', text: 'الطبق اللي كانت أمج تحط بيه الحلويات في المناسبات. كل قطعة منه كانت طعمها سعادة.' },
+    family3: { title: '📖 دفتر الوصفات', text: 'دفتر وصفات أمج وجدتج. كل صفحة فيها طعم ذكريات وريحة بيت دافي.' }
+};
+
+function showHall(hall) {
+    document.querySelectorAll('.hall-btn').forEach(btn => btn.classList.remove('active'));
+    event.target.classList.add('active');
+    document.querySelectorAll('.exhibits-grid').forEach(g => g.classList.remove('active'));
+    document.getElementById(`hall-${hall}`).classList.add('active');
+    confetti({ particleCount: 50, spread: 60, origin: { y: 0.6 }, colors: ['#FFD700', '#FFB6C1'] });
+}
+
+function showExhibit(id) {
+    const data = exhibitData[id];
+    document.getElementById('modal-title').innerText = data.title;
+    document.getElementById('modal-text').innerText = data.text;
+    document.getElementById('past-modal').style.display = 'flex';
+    confetti({ particleCount: 50, spread: 60, origin: { y: 0.6 }, colors: ['#FFD700', '#FFFFFF'] });
+}
+
+function closeModal() {
+    document.getElementById('past-modal').style.display = 'none';
+}
+
+window.onload = () => {
+    showHall('toys');
+};
+</script>
+</body>
+</html>

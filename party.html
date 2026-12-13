@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+<style>
+:root { 
+    --melody-pink: #FFB6C1; 
+    --melody-dark-pink: #FF69B4; 
+    --melody-light-pink: #FFF0F5; 
+    --melody-text: #5C3A4D; 
+    --font-main: 'Cairo', sans-serif; 
+    --shadow-cute: 0 10px 25px rgba(255, 105, 180, 0.3);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
+body, html { width: 100%; height: 100%; overflow: hidden; font-family: var(--font-main); background: transparent; color: var(--melody-text); }
+
+/* الخلفية (شبكة ليزر وردية) */
+.bg-laser {
+    position: absolute;
+    bottom: 0; left: -50%; width: 200%; height: 50vh;
+    background-image: 
+        linear-gradient(rgba(255, 105, 180, 0.4) 2px, transparent 2px),
+        linear-gradient(90deg, rgba(255, 105, 180, 0.4) 2px, transparent 2px);
+    background-size: 40px 40px;
+    transform: perspective(500px) rotateX(60deg);
+    transform-origin: bottom center;
+    animation: gridMove 2s linear infinite;
+    z-index: 1;
+    opacity: 0.6;
+}
+@keyframes gridMove {
+    0% { background-position: 0 0; }
+    100% { background-position: 0 40px; }
+}
+
+/* العنوان */
+.header-title { position: relative; z-index: 10; text-align: center; margin-top: 30px; }
+.header-title h1 { font-size: 2.2rem; color: var(--melody-dark-pink); text-shadow: 2px 2px 0px #fff; background: rgba(255, 255, 255, 0.9); display: inline-block; padding: 10px 40px; border-radius: 30px; border: 3px dashed var(--melody-pink); }
+
+/* المحتوى */
+.content-wrapper {
+    position: relative; z-index: 10; width: 100%; height: 100%;
+    display: flex; flex-direction: column; align-items: center;
+}
+
+/* زر الحفلة */
+.party-btn {
+    margin-top: 50px;
+    background: linear-gradient(45deg, var(--melody-pink), var(--melody-dark-pink));
+    border: 4px solid #fff;
+    color: #fff;
+    padding: 20px 50px;
+    border-radius: 50px;
+    font-weight: 900;
+    cursor: pointer;
+    font-family: var(--font-main);
+    font-size: 1.5rem;
+    box-shadow: 0 0 30px rgba(255, 105, 180, 0.6);
+    transition: 0.3s;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+    animation: pulseBtn 1.5s infinite;
+}
+.party-btn:hover { transform: scale(1.1); box-shadow: 0 0 60px var(--melody-dark-pink); }
+@keyframes pulseBtn { 0% { box-shadow: 0 0 20px var(--melody-dark-pink); } 50% { box-shadow: 0 0 50px #ff00de; } 100% { box-shadow: 0 0 20px var(--melody-dark-pink); } }
+
+/* بالونات */
+.balloon-container {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    pointer-events: none; z-index: 5; overflow: hidden;
+}
+.party-balloon {
+    position: absolute;
+    bottom: -100px;
+    width: 50px; height: 60px;
+    border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
+    animation: floatUpParty linear forwards;
+}
+.party-balloon::after {
+    content: ''; position: absolute; bottom: -10px; left: 50%; transform: translateX(-50%);
+    width: 2px; height: 20px; background: #555;
+}
+@keyframes floatUpParty {
+    0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(-110vh) rotate(20deg); opacity: 0; }
+}
+
+/* ألعاب نارية (Confetti) */
+.fireworks-overlay {
+    position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+    pointer-events: none; z-index: 20;
+}
+
+@media (max-width: 768px) {
+    .header-title h1 { font-size: 1.6rem; }
+    .party-btn { font-size: 1.2rem; padding: 15px 30px; }
+}
+</style>
+</head>
+<body>
+
+<div class="bg-laser"></div>
+
+<div class="balloon-container" id="balloon-container"></div>
+
+<div class="content-wrapper">
+    <div class="header-title">
+        <h1>🎉 غرفة الحفلة 🎉</h1>
+    </div>
+    
+    <button class="party-btn" onclick="startParty()">
+        🎆 اضغطي هنا لبدء الحفلة! 🎆
+    </button>
+</div>
+
+<script>
+const balloonContainer = document.getElementById('balloon-container');
+const balloonColors = ['#FF69B4', '#FFB6C1', '#87CEEB', '#DDA0DD', '#FFD700', '#FF6347', '#00FF7F'];
+let partyInterval;
+
+// توليد بالون
+function spawnBalloon() {
+    const balloon = document.createElement('div');
+    balloon.className = 'party-balloon';
+    const color = balloonColors[Math.floor(Math.random() * balloonColors.length)];
+    balloon.style.background = `radial-gradient(circle at 30% 30%, #fff, ${color})`;
+    
+    const x = Math.random() * (window.innerWidth - 60);
+    balloon.style.left = x + 'px';
+    
+    const duration = Math.random() * 3 + 4; // بين 4 و 7 ثواني
+    balloon.style.animationDuration = duration + 's';
+    
+    balloonContainer.appendChild(balloon);
+    
+    setTimeout(() => balloon.remove(), duration * 1000);
+}
+
+// بدء الحفلة (ألعاب نارية + بالونات)
+function startParty() {
+    // 1. ألعاب نارية فورية
+    confetti({ particleCount: 300, spread: 120, origin: { y: 0.6 }, colors: ['#FFB6C1', '#FF69B4', '#FFFFFF', '#FFD700'] });
+    
+    // 2. ألعاب نارية مستمرة
+    const duration = 5 * 1000;
+    const end = Date.now() + duration;
+    (function frame() {
+        confetti({ particleCount: 5, angle: 60, spread: 55, origin: { x: 0 }, colors: ['#FFB6C1', '#FF69B4'] });
+        confetti({ particleCount: 5, angle: 120, spread: 55, origin: { x: 1 }, colors: ['#FFB6C1', '#FF69B4'] });
+        if (Date.now() < end) requestAnimationFrame(frame);
+    }());
+
+    // 3. بالونات
+    if (partyInterval) clearInterval(partyInterval);
+    partyInterval = setInterval(spawnBalloon, 500);
+    setTimeout(() => { clearInterval(partyInterval); }, 10000); // توقف البالونات بعد 10 ثواني
+}
+
+// توليد بالونات تلقائية عند فتح الغرفة
+setInterval(() => {
+    if (Math.random() > 0.5) spawnBalloon();
+}, 2000);
+
+</script>
+</body>
+</html>

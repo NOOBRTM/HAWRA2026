@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+<style>
+:root { 
+    --melody-pink: #FFB6C1; 
+    --melody-dark-pink: #FF69B4; 
+    --melody-light-pink: #FFF0F5; 
+    --melody-text: #5C3A4D; 
+    --melody-gold: #FFD700;
+    --melody-purple: #DDA0DD;
+    --melody-blue: #87CEEB;
+    --melody-green: #90EE90;
+    --font-main: 'Cairo', sans-serif; 
+    --shadow-cute: 0 10px 25px rgba(255, 105, 180, 0.3);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
+body, html { width: 100%; height: 100%; overflow-y: auto; overflow-x: hidden; font-family: var(--font-main); background: transparent; color: var(--melody-text); scroll-behavior: smooth; }
+
+::-webkit-scrollbar { width: 10px; }
+::-webkit-scrollbar-track { background: #FFF0F5; }
+::-webkit-scrollbar-thumb { background: var(--melody-pink); border-radius: 10px; }
+::-webkit-scrollbar-thumb:hover { background: var(--melody-dark-pink); }
+
+.scroll-wrapper { width: 100%; min-height: 100%; display: flex; flex-direction: column; align-items: center; padding: 20px; padding-bottom: 80px; position: relative; z-index: 10; }
+
+/* العنوان */
+.header-title { text-align: center; margin-top: 10px; margin-bottom: 20px; z-index: 10; animation: bounceIn 0.8s; }
+@keyframes bounceIn { 0% { transform: scale(0.5); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+.header-title h1 { font-size: 2.2rem; color: var(--melody-dark-pink); text-shadow: 2px 2px 0px #fff, 0 0 20px rgba(255,105,180,0.5); background: rgba(255, 255, 255, 0.9); display: inline-block; padding: 10px 40px; border-radius: 30px; border: 3px dashed var(--melody-pink); animation: floatSoft 4s ease-in-out infinite; }
+@keyframes floatSoft { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+.header-title p { font-size: 1.1rem; color: var(--melody-text); margin-top: 15px; font-weight: bold; background: rgba(255,255,255,0.8); padding: 5px 15px; border-radius: 10px; display: inline-block;}
+
+/* الحاويات */
+.game-container { width: 100%; max-width: 900px; display: flex; flex-direction: column; align-items: center; margin-bottom: 40px; min-height: 400px; }
+
+/* =========================================
+   سلم النجاح
+   ========================================= */
+.success-container { background: linear-gradient(to bottom, #87CEEB, #E0F7FA, #FFF0F5); border: 4px solid var(--melody-gold); border-radius: 25px; padding: 20px; width: 100%; box-shadow: var(--shadow-cute); display: flex; flex-direction: column; align-items: center; position: relative; overflow: hidden; min-height: 600px; }
+
+/* شريط التقدم */
+.progress-bar-container { width: 100%; max-width: 600px; margin-bottom: 20px; z-index: 20; }
+.progress-label { font-weight: bold; color: var(--melody-text); margin-bottom: 5px; text-align: center; }
+.progress-bg { width: 100%; height: 25px; background: #fff; border: 3px solid var(--melody-gold); border-radius: 15px; overflow: hidden; }
+.progress-fill { width: 0%; height: 100%; background: linear-gradient(90deg, var(--melody-gold), #FFA500); transition: width 1s ease-in-out; }
+
+/* السلم */
+.stairs-container { display: flex; flex-direction: column-reverse; align-items: center; width: 100%; max-width: 600px; margin-bottom: 20px; }
+.stair-step { width: 100%; height: 50px; display: flex; justify-content: center; align-items: center; background: #fff; border: 2px solid var(--melody-pink); border-radius: 10px; margin-bottom: 5px; font-weight: bold; color: var(--melody-text); transition: 0.5s; }
+.stair-step.completed { background: var(--melody-green); color: #fff; border-color: #228B22; }
+.stair-step.current { background: var(--melody-gold); color: #fff; border-color: #FFA500; animation: pulseStep 1s infinite alternate; }
+@keyframes pulseStep { 0% { transform: scale(1); } 100% { transform: scale(1.05); } }
+
+/* لوحة التحدي */
+.challenge-panel { background: #fff; border: 4px solid var(--melody-gold); border-radius: 25px; padding: 30px; width: 100%; max-width: 600px; text-align: center; box-shadow: var(--shadow-cute); z-index: 20; }
+.challenge-question { font-size: 1.4rem; font-weight: bold; color: var(--melody-dark-pink); margin-bottom: 20px; }
+.challenge-options { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+.challenge-btn { background: var(--melody-light-pink); border: 3px solid var(--melody-pink); padding: 15px; border-radius: 15px; font-size: 1.1rem; font-weight: bold; cursor: pointer; font-family: var(--font-main); transition: 0.3s; color: var(--melody-text); }
+.challenge-btn:hover { background: var(--melody-pink); color: #fff; }
+.challenge-btn.correct { background: var(--melody-green); color: #fff; border-color: #228B22; }
+.challenge-btn.wrong { background: #ff3333; color: #fff; border-color: #cc0000; }
+
+/* شهادة النجاح */
+.certificate { display: none; background: #fff; border: 8px double var(--melody-gold); border-radius: 25px; padding: 40px; text-align: center; width: 100%; max-width: 600px; box-shadow: 0 0 50px rgba(255,215,0,0.5); z-index: 20; }
+.certificate h2 { color: var(--melody-gold); font-size: 2rem; margin-bottom: 20px; }
+.certificate p { font-size: 1.2rem; line-height: 1.8; margin-bottom: 15px; color: var(--melody-text); }
+.certificate .cert-name { font-size: 1.8rem; font-weight: bold; color: var(--melody-dark-pink); margin: 20px 0; }
+.certificate .cert-date { font-size: 1rem; color: #888; }
+
+@media (max-width: 768px) {
+    .header-title h1 { font-size: 1.6rem; }
+    .challenge-options { grid-template-columns: 1fr; }
+    .stair-step { height: 40px; font-size: 0.9rem; }
+}
+</style>
+</head>
+<body>
+
+<div class="scroll-wrapper">
+    <div class="header-title">
+        <h1>🏆 غرفة النجاح 🏆</h1>
+        <p>اتسلقي سلم النجاح وتغلبي على التحديات!</p>
+    </div>
+
+    <div class="success-container">
+        <!-- شريط التقدم -->
+        <div class="progress-bar-container">
+            <div class="progress-label">التقدم: <span id="progress-text">0</span> / 10 درجات</div>
+            <div class="progress-bg">
+                <div class="progress-fill" id="progress-fill"></div>
+            </div>
+        </div>
+
+        <!-- السلم -->
+        <div class="stairs-container" id="stairs-container"></div>
+
+        <!-- لوحة التحدي -->
+        <div class="challenge-panel" id="challenge-panel">
+            <div class="challenge-question" id="challenge-question">اضغطي "ابداي التحدي" عشان تبدأي رحلة النجاح!</div>
+            <div class="challenge-options" id="challenge-options"></div>
+            <button class="challenge-btn" style="margin-top: 20px; width: 100%; background: var(--melody-dark-pink); color: #fff;" id="start-challenge-btn" onclick="startChallenge()">▶️ ابداي التحدي</button>
+        </div>
+
+        <!-- شهادة النجاح -->
+        <div class="certificate" id="certificate">
+            <h2>🏆 شهادة نجاح 🏆</h2>
+            <p>نشهد بأن</p>
+            <div class="cert-name">حوراء</div>
+            <p>قد أكملت جميع تحديات سلم النجاح بنجاح وتفوق!</p>
+            <p>أنتِ قوية وقادرة على تحقيق أي شي تريدينه.</p>
+            <div class="cert-date" id="cert-date"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+// =========================================
+// بيانات التحديات
+// =========================================
+const challenges = [
+    { question: 'شنو عاصمة العراق؟', options: ['بغداد', 'البصرة', 'أربيل', 'الموصل'], answer: 0 },
+    { question: 'كم عدد ألوان قوس قزح؟', options: ['5', '6', '7', '8'], answer: 2 },
+    { question: 'شنو أكبر كوكب في المجموعة الشمسية؟', options: ['الأرض', 'المشتري', 'زحل', 'المريخ'], answer: 1 },
+    { question: 'منو مؤلف كتاب "الأسد والوحوش"؟', options: ['أحمد شوقي', 'نجيب محفوظ', 'توفيق الحكيم', 'طه حسين'], answer: 0 },
+    { question: 'شنو أكبر محيط في العالم؟', options: ['الأطلسي', 'الهندي', 'الهادئ', 'المتجمد'], answer: 2 },
+    { question: 'كم عدد أيام السنة الكبيسة؟', options: ['365', '366', '364', '367'], answer: 1 },
+    { question: 'شنو العنصر الكيميائي للذهب؟', options: ['Ag', 'Au', 'Fe', 'Cu'], answer: 1 },
+    { question: 'شنو أصغر دولة في العالم؟', options: ['موناكو', 'الفاتيكان', 'سان مارينو', 'ليختنشتاين'], answer: 1 },
+    { question: 'شنو عاصمة فرنسا؟', options: ['لندن', 'باريس', 'روما', 'مدريد'], answer: 1 },
+    { question: 'كم عدد أضلاع المثلث؟', options: ['2', '3', '4', '5'], answer: 1 }
+];
+
+// =========================================
+// متغيرات اللعبة
+// =========================================
+let currentStep = 0;
+let gameActive = false;
+
+// =========================================
+// بناء السلم
+// =========================================
+function buildStairs() {
+    const container = document.getElementById('stairs-container');
+    container.innerHTML = '';
+    for (let i = 0; i < 10; i++) {
+        const step = document.createElement('div');
+        step.className = 'stair-step';
+        step.id = `step-${i}`;
+        step.innerText = `الدرجة ${i + 1}`;
+        container.appendChild(step);
+    }
+}
+
+// =========================================
+// بدء التحدي
+// =========================================
+function startChallenge() {
+    if (gameActive) return;
+    gameActive = true;
+    currentStep = 0;
+    
+    document.getElementById('start-challenge-btn').style.display = 'none';
+    document.getElementById('certificate').style.display = 'none';
+    
+    // إعادة تعيين السلم
+    for (let i = 0; i < 10; i++) {
+        document.getElementById(`step-${i}`).className = 'stair-step';
+    }
+    
+    document.getElementById('progress-text').innerText = '0';
+    document.getElementById('progress-fill').style.width = '0%';
+    
+    loadChallenge();
+}
+
+// =========================================
+// تحميل التحدي
+// =========================================
+function loadChallenge() {
+    if (currentStep >= challenges.length) {
+        winGame();
+        return;
+    }
+    
+    const challenge = challenges[currentStep];
+    document.getElementById('challenge-question').innerText = `السؤال ${currentStep + 1}: ${challenge.question}`;
+    
+    // تمييز الدرجة الحالية
+    document.getElementById(`step-${currentStep}`).classList.add('current');
+    
+    const optionsDiv = document.getElementById('challenge-options');
+    optionsDiv.innerHTML = '';
+    
+    challenge.options.forEach((opt, index) => {
+        const btn = document.createElement('button');
+        btn.className = 'challenge-btn';
+        btn.innerText = opt;
+        btn.onclick = () => checkAnswer(index, btn);
+        optionsDiv.appendChild(btn);
+    });
+}
+
+// =========================================
+// التحقق من الإجابة
+// =========================================
+function checkAnswer(selected, btn) {
+    const challenge = challenges[currentStep];
+    const allBtns = document.querySelectorAll('.challenge-btn');
+    
+    allBtns.forEach(b => b.disabled = true);
+    
+    if (selected === challenge.answer) {
+        btn.classList.add('correct');
+        document.getElementById(`step-${currentStep}`).classList.remove('current');
+        document.getElementById(`step-${currentStep}`).classList.add('completed');
+        
+        currentStep++;
+        document.getElementById('progress-text').innerText = currentStep;
+        document.getElementById('progress-fill').style.width = (currentStep * 10) + '%';
+        
+        confetti({ particleCount: 50, spread: 60, origin: { y: 0.6 }, colors: ['#FFD700', '#FFB6C1', '#90EE90'] });
+        
+        setTimeout(() => {
+            loadChallenge();
+        }, 1000);
+    } else {
+        btn.classList.add('wrong');
+        allBtns[challenge.answer].classList.add('correct');
+        
+        setTimeout(() => {
+            // إعادة السؤال نفسه
+            allBtns.forEach(b => {
+                b.disabled = false;
+                b.classList.remove('wrong', 'correct');
+            });
+        }, 1500);
+    }
+}
+
+// =========================================
+// الفوز
+// =========================================
+function winGame() {
+    gameActive = false;
+    document.getElementById('challenge-panel').style.display = 'none';
+    document.getElementById('certificate').style.display = 'block';
+    
+    // تاريخ اليوم
+    const today = new Date();
+    const dateStr = `${today.getFullYear()}/${today.getMonth() + 1}/${today.getDate()}`;
+    document.getElementById('cert-date').innerText = `تاريخ الإنجاز: ${dateStr}`;
+    
+    // ألعاب نارية كاملة
+    const duration = 5 * 1000;
+    const end = Date.now() + duration;
+    (function frame() {
+        confetti({ particleCount: 5, angle: 60, spread: 55, origin: { x: 0 }, colors: ['#FFD700', '#FF69B4'] });
+        confetti({ particleCount: 5, angle: 120, spread: 55, origin: { x: 1 }, colors: ['#FFD700', '#90EE90'] });
+        if (Date.now() < end) requestAnimationFrame(frame);
+    }());
+    
+    confetti({ particleCount: 300, spread: 150, origin: { y: 0.6 }, colors: ['#FFD700', '#FF69B4', '#90EE90', '#87CEEB'] });
+}
+
+// =========================================
+// بدء التشغيل
+// =========================================
+window.onload = () => {
+    buildStairs();
+};
+</script>
+</body>
+</html>

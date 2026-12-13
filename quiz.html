@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+<style>
+:root { 
+    --melody-pink: #FFB6C1; 
+    --melody-dark-pink: #FF69B4; 
+    --melody-light-pink: #FFF0F5; 
+    --melody-text: #5C3A4D; 
+    --melody-gold: #FFD700;
+    --melody-purple: #DDA0DD;
+    --font-main: 'Cairo', sans-serif; 
+    --shadow-cute: 0 10px 25px rgba(255, 105, 180, 0.3);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
+body, html { width: 100%; height: 100%; overflow-y: auto; overflow-x: hidden; font-family: var(--font-main); background: transparent; color: var(--melody-text); scroll-behavior: smooth; }
+
+::-webkit-scrollbar { width: 10px; }
+::-webkit-scrollbar-track { background: #FFF0F5; }
+::-webkit-scrollbar-thumb { background: var(--melody-pink); border-radius: 10px; }
+::-webkit-scrollbar-thumb:hover { background: var(--melody-dark-pink); }
+
+.scroll-wrapper { width: 100%; min-height: 100%; display: flex; flex-direction: column; align-items: center; padding: 20px; padding-bottom: 80px; position: relative; z-index: 10; }
+
+/* العنوان */
+.header-title { text-align: center; margin-top: 10px; margin-bottom: 20px; z-index: 10; animation: bounceIn 0.8s; }
+@keyframes bounceIn { 0% { transform: scale(0.5); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+.header-title h1 { font-size: 2.2rem; color: var(--melody-dark-pink); text-shadow: 2px 2px 0px #fff, 0 0 20px rgba(255,105,180,0.5); background: rgba(255, 255, 255, 0.9); display: inline-block; padding: 10px 40px; border-radius: 30px; border: 3px dashed var(--melody-pink); animation: floatSoft 4s ease-in-out infinite; }
+@keyframes floatSoft { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+.header-title p { font-size: 1.1rem; color: var(--melody-text); margin-top: 15px; font-weight: bold; background: rgba(255,255,255,0.8); padding: 5px 15px; border-radius: 10px; display: inline-block;}
+
+/* شريط التنقل */
+.tabs-container { display: flex; gap: 10px; margin-bottom: 30px; background: rgba(255,255,255,0.9); padding: 10px; border-radius: 25px; border: 3px solid var(--melody-pink); z-index: 100; flex-wrap: wrap; justify-content: center; box-shadow: var(--shadow-cute); }
+.tab-btn { background: #fff; border: 2px solid var(--melody-pink); color: var(--melody-text); padding: 10px 20px; border-radius: 20px; font-weight: 900; font-family: var(--font-main); cursor: pointer; transition: 0.3s; font-size: 0.9rem; }
+.tab-btn.active { background: var(--melody-dark-pink); color: #fff; transform: scale(1.05); box-shadow: 0 5px 15px rgba(255,105,180,0.5); }
+.tab-btn:hover { transform: scale(1.05); }
+
+/* الحاويات */
+.game-container { width: 100%; max-width: 800px; display: flex; flex-direction: column; align-items: center; margin-bottom: 40px; min-height: 400px; }
+.hidden { display: none !important; }
+
+/* =========================================
+   تنسيق مشترك للأسئلة
+   ========================================= */
+.quiz-box { background: #fff; border: 4px solid var(--melody-pink); border-radius: 25px; padding: 30px; width: 100%; box-shadow: var(--shadow-cute); text-align: center; }
+.question-text { font-size: 1.3rem; font-weight: bold; color: var(--melody-dark-pink); margin-bottom: 25px; line-height: 1.6; }
+.options-container { display: flex; flex-direction: column; gap: 12px; }
+.option-btn { background: #FFF0F5; border: 3px solid var(--melody-pink); padding: 15px; border-radius: 15px; font-size: 1.1rem; font-weight: bold; cursor: pointer; font-family: var(--font-main); transition: 0.3s; color: var(--melody-text); text-align: right; display: flex; align-items: center; gap: 10px; }
+.option-btn:hover { background: var(--melody-pink); color: #fff; transform: scale(1.02); }
+.option-btn.correct { background: #00FF7F; color: #fff; border-color: #008000; }
+.option-btn.wrong { background: #ff3333; color: #fff; border-color: #cc0000; }
+.progress-text { font-size: 1.1rem; font-weight: bold; color: var(--melody-dark-pink); margin-bottom: 15px; }
+.result-box { background: #fff; border: 4px solid var(--melody-dark-pink); border-radius: 25px; padding: 40px; width: 100%; text-align: center; box-shadow: var(--shadow-cute); display: none; }
+.result-box h2 { color: var(--melody-dark-pink); margin-bottom: 20px; font-size: 2rem; }
+.result-box p { font-size: 1.3rem; line-height: 1.8; margin-bottom: 20px; font-weight: bold; }
+.restart-btn { background: var(--melody-dark-pink); color: #fff; border: none; padding: 15px 40px; border-radius: 30px; font-weight: bold; cursor: pointer; font-family: var(--font-main); font-size: 1.2rem; transition: 0.3s; }
+.restart-btn:hover { transform: scale(1.05); }
+
+/* =========================================
+   المؤقت (للأسئلة الثقافية)
+   ========================================= */
+.timer-bar-container { width: 100%; height: 20px; background: #FFF0F5; border-radius: 10px; margin-bottom: 20px; overflow: hidden; border: 2px solid var(--melody-pink); }
+.timer-bar { width: 100%; height: 100%; background: linear-gradient(90deg, var(--melody-pink), var(--melody-dark-pink)); transition: width 1s linear; }
+.timer-text { font-size: 1.1rem; font-weight: bold; color: var(--melody-dark-pink); margin-bottom: 10px; }
+
+/* =========================================
+   النافذة المنبثقة
+   ========================================= */
+.modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(255, 240, 245, 0.95); backdrop-filter: blur(5px); z-index: 2000; display: none; justify-content: center; align-items: center; padding: 20px; }
+.modal-content { background: #fff; border: 4px solid var(--melody-dark-pink); border-radius: 25px; padding: 30px; max-width: 500px; width: 100%; text-align: center; position: relative; box-shadow: 0 15px 35px rgba(255,105,180,0.3); animation: popIn 0.4s; }
+@keyframes popIn { 0% { transform: scale(0.8); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+.modal-content h3 { color: var(--melody-dark-pink); margin-bottom: 15px; font-size: 1.5rem; }
+.modal-content p { font-size: 1.2rem; line-height: 1.8; color: var(--melody-text); margin-bottom: 20px; font-weight: bold; }
+.close-modal { position: absolute; top: 10px; left: 10px; background: var(--melody-pink); border: none; color: #fff; width: 35px; height: 35px; border-radius: 50%; cursor: pointer; font-weight: bold; font-size: 1.2rem; }
+
+@media (max-width: 768px) {
+    .header-title h1 { font-size: 1.6rem; }
+    .question-text { font-size: 1.1rem; }
+    .option-btn { font-size: 1rem; padding: 12px; }
+}
+</style>
+</head>
+<body>
+
+<div class="scroll-wrapper">
+    <div class="header-title">
+        <h1>❓ غرفة الأسئلة ❓</h1>
+        <p>اختبرين معلوماتك وشخصيتك!</p>
+    </div>
+
+    <div class="tabs-container">
+        <button class="tab-btn active" onclick="switchTab(1)">🧠 شكد تعرفين حوراء؟</button>
+        <button class="tab-btn" onclick="switchTab(2)">🎭 اختبار الشخصية</button>
+        <button class="tab-btn" onclick="switchTab(3)">📚 أسئلة ثقافية</button>
+    </div>
+
+    <!-- اللعبة 1: شكد تعرفين حوراء -->
+    <div id="game1" class="game-container">
+        <div class="quiz-box" id="quiz1-box">
+            <div class="progress-text">السؤال <span id="q1-current">1</span> من <span id="q1-total">10</span></div>
+            <div class="question-text" id="q1-text"></div>
+            <div class="options-container" id="q1-options"></div>
+        </div>
+        <div class="result-box" id="quiz1-result">
+            <h2>🎉 نتيجتك النهائية 🎉</h2>
+            <p id="q1-result-text"></p>
+            <button class="restart-btn" onclick="startQuiz1()">🔄 العبي مرة ثانية</button>
+        </div>
+    </div>
+
+    <!-- اللعبة 2: اختبار الشخصية -->
+    <div id="game2" class="game-container hidden">
+        <div class="quiz-box" id="quiz2-box">
+            <div class="progress-text">السؤال <span id="q2-current">1</span> من <span id="q2-total">5</span></div>
+            <div class="question-text" id="q2-text"></div>
+            <div class="options-container" id="q2-options"></div>
+        </div>
+        <div class="result-box" id="quiz2-result">
+            <h2>🎭 شخصيتك هي 🎭</h2>
+            <p id="q2-result-text"></p>
+            <button class="restart-btn" onclick="startQuiz2()">🔄 العبي مرة ثانية</button>
+        </div>
+    </div>
+
+    <!-- اللعبة 3: أسئلة ثقافية -->
+    <div id="game3" class="game-container hidden">
+        <div class="quiz-box" id="quiz3-box">
+            <div class="progress-text">السؤال <span id="q3-current">1</span> من <span id="q3-total">8</span></div>
+            <div class="timer-text">⏱️ الوقت: <span id="q3-timer">15</span> ثانية</div>
+            <div class="timer-bar-container"><div class="timer-bar" id="q3-timer-bar"></div></div>
+            <div class="question-text" id="q3-text"></div>
+            <div class="options-container" id="q3-options"></div>
+        </div>
+        <div class="result-box" id="quiz3-result">
+            <h2>📚 نتيجتك 📚</h2>
+            <p id="q3-result-text"></p>
+            <button class="restart-btn" onclick="startQuiz3()">🔄 العبي مرة ثانية</button>
+        </div>
+    </div>
+</div>
+
+<script>
+// =========================================
+// إدارة التبويبات
+// =========================================
+function switchTab(tabNum) {
+    document.querySelectorAll('.tab-btn').forEach((btn, index) => {
+        btn.classList.toggle('active', index === tabNum - 1);
+    });
+    for (let i = 1; i <= 3; i++) {
+        document.getElementById(`game${i}`).classList.toggle('hidden', i !== tabNum);
+    }
+    if (tabNum === 1) startQuiz1();
+    if (tabNum === 2) startQuiz2();
+    if (tabNum === 3) startQuiz3();
+}
+
+// =========================================
+// اللعبة 1: شكد تعرفين حوراء
+// =========================================
+const quiz1Questions = [
+    { q: 'متى عيد ميلاد حوراء؟', options: ['28 نوفمبر', '28 ديسمبر', '28 أكتوبر', '28 يناير'], answer: 0 },
+    { q: 'شنو هو لقب حوراء؟', options: ['حورية البحر', 'حورية القمر', 'حورية الشمس', 'حورية الورد'], answer: 0 },
+    { q: 'شنو لون حوراء المفضل (على الأغلب)؟', options: ['وردي', 'أزرق', 'أخضر', 'أصفر'], answer: 0 },
+    { q: 'شنو أحلى شي في حوراء؟', options: ['ضحكتها', 'قلبها الطيب', 'عيونها', 'كلشي فيها'], answer: 3 },
+    { q: 'شنو أكثر شي تحبه حوراء؟', options: ['الحلويات', 'القراءة', 'الرياضة', 'الأفلام'], answer: 0 },
+    { q: 'شكد عمر حوراء في 2026؟', options: ['15 سنة', '14 سنة', '16 سنة', '13 سنة'], answer: 1 },
+    { q: 'شنو حيوانها المفضل؟', options: ['الأرنب', 'القط', 'الكلب', 'الطاووس'], answer: 0 },
+    { q: 'شنو أكثر شي يخلي حوراء تبتسم؟', options: ['المدح', 'الهدايا', 'الشوكولاتة', 'كلشي حلو'], answer: 3 },
+    { q: 'شنو اسم نوبر الحقيقي؟', options: ['نور', 'نور المصطفى', 'نور الهدى', 'نور الدين'], answer: 1 },
+    { q: 'شنو أفضل هدية لحوراء؟', options: ['حب', 'احترام', 'سعادة', 'كلشي حلو'], answer: 3 }
+];
+
+let quiz1Index = 0;
+let quiz1Score = 0;
+
+function startQuiz1() {
+    quiz1Index = 0;
+    quiz1Score = 0;
+    document.getElementById('quiz1-result').style.display = 'none';
+    document.getElementById('quiz1-box').style.display = 'block';
+    document.getElementById('q1-total').innerText = quiz1Questions.length;
+    loadQuiz1Question();
+}
+
+function loadQuiz1Question() {
+    if (quiz1Index >= quiz1Questions.length) {
+        showQuiz1Result();
+        return;
+    }
+    const q = quiz1Questions[quiz1Index];
+    document.getElementById('q1-current').innerText = quiz1Index + 1;
+    document.getElementById('q1-text').innerText = q.q;
+    const optionsDiv = document.getElementById('q1-options');
+    optionsDiv.innerHTML = '';
+    q.options.forEach((opt, index) => {
+        const btn = document.createElement('button');
+        btn.className = 'option-btn';
+        btn.innerText = opt;
+        btn.onclick = () => checkQuiz1Answer(index, btn);
+        optionsDiv.appendChild(btn);
+    });
+}
+
+function checkQuiz1Answer(selected, btn) {
+    const q = quiz1Questions[quiz1Index];
+    if (selected === q.answer) {
+        btn.classList.add('correct');
+        quiz1Score++;
+    } else {
+        btn.classList.add('wrong');
+        // إظهار الإجابة الصحيحة
+        const buttons = document.querySelectorAll('#q1-options .option-btn');
+        buttons[q.answer].classList.add('correct');
+    }
+    setTimeout(() => {
+        quiz1Index++;
+        loadQuiz1Question();
+    }, 1000);
+}
+
+function showQuiz1Result() {
+    document.getElementById('quiz1-box').style.display = 'none';
+    document.getElementById('quiz1-result').style.display = 'block';
+    const percentage = (quiz1Score / quiz1Questions.length) * 100;
+    let message = '';
+    if (percentage === 100) message = 'أنتِ تعرفين حوراء أكثر من نفسها! 👑';
+    else if (percentage >= 70) message = 'أنتِ تعرفين حوراء زين! 🎀';
+    else if (percentage >= 50) message = 'تعرفينها شوية، بس تحتاجين تتعرفين عليها أكثر. 😊';
+    else message = 'شكلك ما تعرفين حوراء زين! 😅';
+    
+    document.getElementById('q1-result-text').innerText = `أجبتي على ${quiz1Score} من ${quiz1Questions.length} صح (${percentage}%)\n${message}`;
+    confetti({ particleCount: 150, spread: 100, origin: { y: 0.6 } });
+}
+
+// =========================================
+// اللعبة 2: اختبار الشخصية
+// =========================================
+const quiz2Questions = [
+    { q: 'شنو تسوين لو حصلتي على يوم كامل فاضي؟', options: ['أنام وأرتاح', 'أخرج مع الأصدقاء', 'أقرأ كتاب أو أتابع مسلسل', 'أرسم أو أكتب'] },
+    { q: 'شنو لونك المفضل؟', options: ['وردي', 'أزرق', 'أحمر', 'أصفر'] },
+    { q: 'شنو أكثر شي يزعجك؟', options: ['الضوضاء', 'الظلم', 'الوحدة', 'الروتين'] },
+    { q: 'شنو حيوانك المفضل؟', options: ['أرنب', 'قط', 'كلب', 'طاووس'] },
+    { q: 'شنو حلمك؟', options: ['أن أكون ناجحة', 'أن أكون سعيدة', 'أن أساعد الناس', 'أن أعيش حياة هادئة'] }
+];
+
+let quiz2Index = 0;
+let quiz2Answers = [];
+
+function startQuiz2() {
+    quiz2Index = 0;
+    quiz2Answers = [];
+    document.getElementById('quiz2-result').style.display = 'none';
+    document.getElementById('quiz2-box').style.display = 'block';
+    document.getElementById('q2-total').innerText = quiz2Questions.length;
+    loadQuiz2Question();
+}
+
+function loadQuiz2Question() {
+    if (quiz2Index >= quiz2Questions.length) {
+        showQuiz2Result();
+        return;
+    }
+    const q = quiz2Questions[quiz2Index];
+    document.getElementById('q2-current').innerText = quiz2Index + 1;
+    document.getElementById('q2-text').innerText = q.q;
+    const optionsDiv = document.getElementById('q2-options');
+    optionsDiv.innerHTML = '';
+    q.options.forEach((opt, index) => {
+        const btn = document.createElement('button');
+        btn.className = 'option-btn';
+        btn.innerText = opt;
+        btn.onclick = () => {
+            quiz2Answers.push(index);
+            quiz2Index++;
+            loadQuiz2Question();
+        };
+        optionsDiv.appendChild(btn);
+    });
+}
+
+function showQuiz2Result() {
+    document.getElementById('quiz2-box').style.display = 'none';
+    document.getElementById('quiz2-result').style.display = 'block';
+    
+    const counts = [0, 0, 0, 0];
+    quiz2Answers.forEach(ans => counts[ans]++);
+    const maxIndex = counts.indexOf(Math.max(...counts));
+    
+    const personalities = [
+        'شخصية هادئة وحنونة، تحبين الراحة والاسترخاء. أنتِ شخص يحب السلام والهدوء. 🌸',
+        'شخصية اجتماعية ومحبة، تحبين الخروج والضحك مع الأصدقاء. أنتِ روح الحفلة! 🎉',
+        'شخصية عميقة ومثقفة، تحبين القراءة والتعلم. أنتِ عقل مدبر. 📚',
+        'شخصية مبدعة وفنية، تحبين الرسم والكتابة. أنتِ فنانة بكل معنى الكلمة. 🎨'
+    ];
+    
+    document.getElementById('q2-result-text').innerText = personalities[maxIndex];
+    confetti({ particleCount: 100, spread: 80, origin: { y: 0.6 } });
+}
+
+// =========================================
+// اللعبة 3: أسئلة ثقافية
+// =========================================
+const quiz3Questions = [
+    { q: 'شنو عاصمة فرنسا؟', options: ['لندن', 'باريس', 'روما', 'مدريد'], answer: 1 },
+    { q: 'كم عدد ألوان قوس قزح؟', options: ['5', '6', '7', '8'], answer: 2 },
+    { q: 'شنو أكبر كوكب في المجموعة الشمسية؟', options: ['الأرض', 'المشتري', 'زحل', 'المريخ'], answer: 1 },
+    { q: 'شنو أصغر دولة في العالم؟', options: ['موناكو', 'الفاتيكان', 'سان مارينو', 'ليختنشتاين'], answer: 1 },
+    { q: 'كم عدد أيام السنة الكبيسة؟', options: ['365', '366', '364', '367'], answer: 1 },
+    { q: 'شنو العنصر الكيميائي للذهب؟', options: ['Ag', 'Au', 'Fe', 'Cu'], answer: 1 },
+    { q: 'منو مؤلف كتاب "الأسد والوحوش"؟', options: ['أحمد شوقي', 'نجيب محفوظ', 'توفيق الحكيم', 'طه حسين'], answer: 0 },
+    { q: 'شنو أكبر محيط في العالم؟', options: ['الأطلسي', 'الهندي', 'الهادئ', 'المتجمد'], answer: 2 }
+];
+
+let quiz3Index = 0;
+let quiz3Score = 0;
+let quiz3Timer;
+let quiz3TimeLeft = 15;
+
+function startQuiz3() {
+    quiz3Index = 0;
+    quiz3Score = 0;
+    document.getElementById('quiz3-result').style.display = 'none';
+    document.getElementById('quiz3-box').style.display = 'block';
+    document.getElementById('q3-total').innerText = quiz3Questions.length;
+    loadQuiz3Question();
+}
+
+function loadQuiz3Question() {
+    if (quiz3Index >= quiz3Questions.length) {
+        showQuiz3Result();
+        return;
+    }
+    const q = quiz3Questions[quiz3Index];
+    document.getElementById('q3-current').innerText = quiz3Index + 1;
+    document.getElementById('q3-text').innerText = q.q;
+    const optionsDiv = document.getElementById('q3-options');
+    optionsDiv.innerHTML = '';
+    q.options.forEach((opt, index) => {
+        const btn = document.createElement('button');
+        btn.className = 'option-btn';
+        btn.innerText = opt;
+        btn.onclick = () => checkQuiz3Answer(index, btn);
+        optionsDiv.appendChild(btn);
+    });
+    
+    startQuiz3Timer();
+}
+
+function startQuiz3Timer() {
+    quiz3TimeLeft = 15;
+    document.getElementById('q3-timer').innerText = quiz3TimeLeft;
+    document.getElementById('q3-timer-bar').style.width = '100%';
+    
+    if (quiz3Timer) clearInterval(quiz3Timer);
+    quiz3Timer = setInterval(() => {
+        quiz3TimeLeft--;
+        document.getElementById('q3-timer').innerText = quiz3TimeLeft;
+        document.getElementById('q3-timer-bar').style.width = (quiz3TimeLeft / 15 * 100) + '%';
+        
+        if (quiz3TimeLeft <= 0) {
+            clearInterval(quiz3Timer);
+            quiz3Index++;
+            loadQuiz3Question();
+        }
+    }, 1000);
+}
+
+function checkQuiz3Answer(selected, btn) {
+    clearInterval(quiz3Timer);
+    const q = quiz3Questions[quiz3Index];
+    if (selected === q.answer) {
+        btn.classList.add('correct');
+        quiz3Score++;
+    } else {
+        btn.classList.add('wrong');
+        const buttons = document.querySelectorAll('#q3-options .option-btn');
+        buttons[q.answer].classList.add('correct');
+    }
+    setTimeout(() => {
+        quiz3Index++;
+        loadQuiz3Question();
+    }, 1000);
+}
+
+function showQuiz3Result() {
+    clearInterval(quiz3Timer);
+    document.getElementById('quiz3-box').style.display = 'none';
+    document.getElementById('quiz3-result').style.display = 'block';
+    const percentage = (quiz3Score / quiz3Questions.length) * 100;
+    document.getElementById('q3-result-text').innerText = `أجبتي على ${quiz3Score} من ${quiz3Questions.length} صح (${percentage}%)`;
+    confetti({ particleCount: 100, spread: 80, origin: { y: 0.6 } });
+}
+
+// =========================================
+// إغلاق النافذة
+// =========================================
+function closeModal() {
+    document.getElementById('secret-modal').style.display = 'none';
+}
+
+// بدء التوليد
+window.onload = () => {
+    startQuiz1();
+};
+</script>
+</body>
+</html>

@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>🎀 قصر حوراء - My Melody 🎀</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+<style>
+:root {
+    --melody-pink: #FFB6C1;
+    --melody-dark-pink: #FF69B4;
+    --melody-light-pink: #FFF0F5;
+    --melody-text: #5C3A4D;
+    --melody-purple: #DDA0DD;
+    --font-main: 'Cairo', sans-serif;
+    --shadow-cute: 0 10px 25px rgba(255, 105, 180, 0.3);
+    --bg-url: url('bg.jpg');
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
+body, html { width: 100%; height: 100%; overflow: hidden; font-family: var(--font-main); background-color: var(--melody-light-pink); color: var(--melody-text); cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'><circle cx='16' cy='16' r='8' fill='%23FF69B4' opacity='0.8'/></svg>") 16 16, auto; }
+
+/* 0. شاشة كلمة السر */
+#password-screen {
+    position: absolute;
+    width: 100%; height: 100%;
+    background: linear-gradient(135deg, #FFB6C1, #FFC0CB, #FFF0F5);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 20000;
+    padding: 20px;
+    transition: opacity 0.5s ease;
+}
+.password-box {
+    background: rgba(255, 255, 255, 0.95);
+    border: 4px solid var(--melody-dark-pink);
+    border-radius: 30px;
+    padding: 40px 30px;
+    text-align: center;
+    box-shadow: 0 15px 35px rgba(255, 105, 180, 0.4), inset 0 0 20px rgba(255, 182, 193, 0.5);
+    max-width: 450px;
+    width: 100%;
+    position: relative;
+    animation: bounceIn 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+}
+.password-box h2 {
+    font-size: 1.8rem;
+    color: var(--melody-dark-pink);
+    margin-bottom: 20px;
+    text-shadow: 2px 2px 0px #fff;
+}
+.password-box p {
+    font-size: 1rem;
+    color: var(--melody-text);
+    margin-bottom: 20px;
+    font-weight: bold;
+}
+.password-input {
+    width: 100%;
+    padding: 15px;
+    border: 3px solid var(--melody-pink);
+    border-radius: 15px;
+    font-family: var(--font-main);
+    font-size: 1.2rem;
+    text-align: center;
+    color: var(--melody-text);
+    outline: none;
+    margin-bottom: 20px;
+    letter-spacing: 2px;
+}
+.password-input:focus {
+    border-color: var(--melody-dark-pink);
+    box-shadow: 0 0 10px rgba(255, 105, 180, 0.5);
+}
+.password-btn {
+    background: linear-gradient(180deg, #FFB6C1, #FF69B4);
+    border: 3px solid #fff;
+    color: #fff;
+    padding: 12px 35px;
+    border-radius: 50px;
+    font-size: 1.2rem;
+    font-weight: bold;
+    font-family: var(--font-main);
+    cursor: pointer;
+    box-shadow: 0 5px 15px rgba(255, 105, 180, 0.4);
+    transition: all 0.3s;
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
+}
+.password-btn:hover {
+    transform: scale(1.1) translateY(-3px);
+    box-shadow: 0 10px 25px rgba(255, 105, 180, 0.6);
+    background: linear-gradient(180deg, #FF69B4, #FF1493);
+}
+.password-error {
+    color: #ff3333;
+    font-size: 1rem;
+    font-weight: bold;
+    margin-top: 15px;
+    display: none;
+}
+.password-hint {
+    font-size: 0.85rem;
+    color: #888;
+    margin-top: 15px;
+}
+
+/* 1. شاشة البداية */
+#intro-screen { position: absolute; width: 100%; height: 100%; background: linear-gradient(135deg, #FFB6C1, #FFC0CB, #FFF0F5); display: flex; justify-content: center; align-items: center; z-index: 10000; padding: 20px; transition: opacity 0.5s ease; }
+.intro-box { background: rgba(255, 255, 255, 0.95); border: 4px solid var(--melody-dark-pink); border-radius: 30px; padding: 40px 30px; text-align: center; box-shadow: 0 15px 35px rgba(255, 105, 180, 0.4), inset 0 0 20px rgba(255, 182, 193, 0.5); max-width: 500px; width: 100%; position: relative; animation: bounceIn 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55); }
+@keyframes bounceIn { 0% { transform: scale(0.5); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+.melody-svg-top { position: absolute; top: -60px; left: 50%; transform: translateX(-50%); width: 120px; height: 120px; filter: drop-shadow(0 5px 10px rgba(0,0,0,0.2)); animation: floatCute 3s ease-in-out infinite; }
+@keyframes floatCute { 0%, 100% { transform: translateX(-50%) translateY(0); } 50% { transform: translateX(-50%) translateY(-15px); } }
+.intro-question { font-size: 2rem; font-weight: 900; color: var(--melody-dark-pink); margin-bottom: 25px; margin-top: 30px; text-shadow: 2px 2px 0px #fff; }
+.btn-group { display: flex; justify-content: center; gap: 20px; flex-wrap: wrap; }
+.cute-btn { background: linear-gradient(180deg, #FFB6C1, #FF69B4); border: 3px solid #fff; color: #fff; padding: 12px 35px; border-radius: 50px; font-size: 1.3rem; font-weight: bold; font-family: var(--font-main); cursor: pointer; box-shadow: 0 5px 15px rgba(255, 105, 180, 0.4); transition: all 0.3s; text-shadow: 1px 1px 2px rgba(0,0,0,0.2); }
+.cute-btn:hover { transform: scale(1.1) translateY(-3px); box-shadow: 0 10px 25px rgba(255, 105, 180, 0.6); background: linear-gradient(180deg, #FF69B4, #FF1493); }
+.cute-btn.no-btn { background: linear-gradient(180deg, #D3D3D3, #A9A9A9); }
+.hidden-msg { display: none; margin-top: 25px; padding: 20px; background: #FFF0F5; border-radius: 20px; border: 2px dashed var(--melody-dark-pink); animation: popIn 0.4s ease-out; }
+@keyframes popIn { 0% { transform: scale(0.8); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+.hidden-msg p { font-size: 1.2rem; font-weight: bold; color: var(--melody-text); line-height: 1.6; margin-bottom: 15px; }
+
+/* 2. شاشة التحميل */
+#loading-screen { position: absolute; width: 100%; height: 100%; background: var(--melody-light-pink); display: none; justify-content: center; align-items: center; flex-direction: column; z-index: 9999; }
+.loader-container { width: 80%; max-width: 400px; height: 30px; background: #fff; border: 3px solid var(--melody-dark-pink); border-radius: 20px; overflow: hidden; position: relative; box-shadow: var(--shadow-cute); }
+.loader-bar { width: 0%; height: 100%; background: linear-gradient(90deg, #FFB6C1, #FF69B4); transition: width 0.1s; }
+.loader-text { margin-top: 20px; font-size: 1.5rem; font-weight: 900; color: var(--melody-dark-pink); animation: pulseCute 1s infinite alternate; }
+@keyframes pulseCute { from { transform: scale(1); } to { transform: scale(1.05); } }
+
+/* 3. الواجهة الرئيسية */
+#main-screen { position: absolute; width: 100%; height: 100%; display: none; overflow-y: auto; overflow-x: hidden; background: var(--bg-url) center/cover no-repeat; background-attachment: fixed; }
+.bg-overlay-cute { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(255, 240, 245, 0.85); z-index: -1; backdrop-filter: blur(3px); }
+.content-wrapper { padding: 30px 15px; display: flex; flex-direction: column; align-items: center; min-height: 100vh; z-index: 10; }
+
+/* عداد الزوار */
+.visitor-counter { position: fixed; top: 20px; left: 20px; background: rgba(255, 255, 255, 0.9); border: 2px solid var(--melody-dark-pink); border-radius: 20px; padding: 5px 15px; font-weight: bold; font-size: 0.9rem; color: var(--melody-dark-pink); z-index: 1000; box-shadow: var(--shadow-cute); display: flex; align-items: center; gap: 5px; }
+
+/* المربع الرئيسي */
+.main-greeting { background: rgba(255, 255, 255, 0.95); border: 4px solid var(--melody-dark-pink); border-radius: 30px; padding: 30px 20px; max-width: 700px; width: 100%; text-align: center; box-shadow: var(--shadow-cute); margin-bottom: 25px; position: relative; animation: floatSoft 4s ease-in-out infinite; }
+@keyframes floatSoft { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+.main-greeting h1 { font-size: 2.2rem; color: var(--melody-dark-pink); margin-bottom: 15px; text-shadow: 2px 2px 0px #fff; }
+.main-greeting .sender { display: inline-block; background: var(--melody-pink); color: #fff; padding: 5px 20px; border-radius: 20px; font-weight: bold; font-size: 1.1rem; margin-bottom: 15px; }
+.main-greeting p { font-size: 1.1rem; line-height: 1.8; color: var(--melody-text); font-weight: 700; }
+
+/* عداد العمر */
+.age-counter { display: flex; justify-content: space-around; background: rgba(255, 182, 193, 0.3); border-radius: 20px; padding: 15px; margin-top: 20px; border: 2px solid var(--melody-pink); }
+.age-box { text-align: center; }
+.age-num { display: block; font-size: 1.8rem; font-weight: 900; color: var(--melody-dark-pink); }
+.age-label { font-size: 0.9rem; color: #888; }
+
+/* شبكة المعايدات */
+.greetings-grid-section { width: 100%; max-width: 1200px; margin-bottom: 40px; display: flex; flex-direction: column; align-items: center; }
+.greetings-grid-section h2 { color: var(--melody-dark-pink); font-size: 1.8rem; margin-bottom: 20px; text-shadow: 1px 1px 0 #fff; background: rgba(255,255,255,0.8); padding: 10px 30px; border-radius: 20px; border: 2px dashed var(--melody-pink); }
+.greetings-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; width: 100%; }
+.greeting-card-static { background: linear-gradient(135deg, #ffffff, #FFF0F5); border: 3px solid var(--melody-pink); border-radius: 20px; padding: 20px; box-shadow: 0 8px 20px rgba(255,105,180,0.15); position: relative; transition: 0.3s; animation: floatSoft 4s ease-in-out infinite alternate; }
+.greeting-card-static:nth-child(even) { animation-delay: 1s; border-color: var(--melody-purple); }
+.greeting-card-static:hover { transform: translateY(-5px) scale(1.03); border-color: var(--melody-dark-pink); box-shadow: 0 15px 30px rgba(255,105,180,0.4); z-index: 5; }
+.greeting-card-static::before { content: '🎀'; position: absolute; top: 10px; left: 10px; font-size: 1.5rem; opacity: 0.7; }
+.greeting-card-static h4 { color: var(--melody-dark-pink); margin-bottom: 10px; font-size: 1.2rem; border-bottom: 1px dashed var(--melody-pink); padding-bottom: 5px; padding-right: 25px; }
+.greeting-card-static p { font-size: 1rem; line-height: 1.6; color: var(--melody-text); font-weight: 600; }
+
+/* شبكة الغرف */
+.rooms-section { width: 100%; max-width: 1200px; margin-bottom: 30px; }
+.rooms-section h2 { color: var(--melody-dark-pink); font-size: 1.8rem; margin-bottom: 20px; text-align: center; background: rgba(255,255,255,0.8); padding: 10px 30px; border-radius: 20px; display: inline-block; border: 2px dashed var(--melody-pink); }
+.rooms-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 15px; width: 100%; }
+.room-card { background: #fff; border: 3px solid var(--melody-pink); border-radius: 20px; padding: 15px; text-align: center; cursor: pointer; transition: 0.3s; box-shadow: 0 5px 15px rgba(255, 105, 180, 0.15); }
+.room-card:hover { transform: translateY(-5px) scale(1.02); border-color: var(--melody-dark-pink); box-shadow: 0 10px 25px rgba(255, 105, 180, 0.3); }
+.room-card svg { width: 40px; height: 40px; fill: var(--melody-dark-pink); margin-bottom: 5px; }
+.room-card h3 { font-size: 1rem; margin-bottom: 5px; color: var(--melody-text); }
+.room-card p { font-size: 0.8rem; color: #888; }
+
+/* أزرار ثابتة */
+.music-toggle { position: fixed; bottom: 20px; left: 20px; width: 60px; height: 60px; background: #fff; border: 3px solid var(--melody-dark-pink); border-radius: 50%; display: flex; justify-content: center; align-items: center; cursor: pointer; box-shadow: var(--shadow-cute); z-index: 1000; transition: 0.3s; }
+.music-toggle:hover { transform: scale(1.1) rotate(15deg); }
+.music-toggle svg { width: 30px; height: 30px; fill: var(--melody-dark-pink); }
+.music-toggle.playing svg { animation: spinMusic 3s linear infinite; }
+@keyframes spinMusic { 100% { transform: rotate(360deg); } }
+
+/* Iframe للغرف (SPA) */
+#room-iframe { position: fixed; top: 0; left: 0; width: 100%; height: 100%; border: none; z-index: 5000; background: transparent; opacity: 0; pointer-events: none; transition: opacity 0.5s ease; overflow: auto; }
+#room-iframe.active { opacity: 1; pointer-events: auto; }
+.close-room-btn { position: fixed; top: 20px; right: 20px; width: 50px; height: 50px; background: #ff3333; color: #fff; border: 3px solid #fff; border-radius: 50%; font-size: 1.5rem; font-weight: bold; cursor: pointer; z-index: 6000; display: none; justify-content: center; align-items: center; box-shadow: 0 5px 15px rgba(0,0,0,0.3); transition: 0.3s; }
+.close-room-btn:hover { transform: scale(1.1) rotate(90deg); }
+.close-room-btn.show { display: flex; }
+
+/* تأثيرات الطائرة */
+.floating-item { position: fixed; bottom: -50px; pointer-events: none; z-index: 5000; animation: floatUpItem linear forwards; }
+@keyframes floatUpItem { 0% { transform: translateY(0) rotate(0deg) scale(1); opacity: 0; } 10% { opacity: 1; } 90% { opacity: 1; } 100% { transform: translateY(-110vh) rotate(360deg) scale(1.2); opacity: 0; } }
+.click-sparkle { position: absolute; pointer-events: none; z-index: 9999; animation: sparkleFade 0.8s ease-out forwards; }
+@keyframes sparkleFade { 0% { transform: scale(1) translate(0, 0); opacity: 1; } 100% { transform: scale(0) translate(var(--tx), var(--ty)); opacity: 0; } }
+
+@media (max-width: 768px) {
+    .main-greeting h1 { font-size: 1.6rem; }
+    .main-greeting p { font-size: 1rem; }
+    .intro-question { font-size: 1.5rem; }
+    .cute-btn { font-size: 1.1rem; padding: 10px 25px; }
+    .greetings-grid { grid-template-columns: 1fr; }
+    .rooms-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+    .password-box h2 { font-size: 1.4rem; }
+}
+</style>
+</head>
+<body>
+
+<audio id="bg-music" loop>
+    <source src="FUNK_UNIVERSO(256k).mp3" type="audio/mpeg">
+</audio>
+
+<iframe id="room-iframe" src=""></iframe>
+<button class="close-room-btn" id="close-room-btn" onclick="closeRoom()">×</button>
+
+<!-- 0. شاشة كلمة السر -->
+<div id="password-screen">
+    <div class="password-box">
+        <svg class="melody-svg-top" viewBox="0 0 100 100">
+            <ellipse cx="50" cy="55" rx="35" ry="30" fill="#FFF" stroke="#FF69B4" stroke-width="2"/>
+            <ellipse cx="30" cy="20" rx="12" ry="25" fill="#FFF" stroke="#FF69B4" stroke-width="2" transform="rotate(-15 30 20)"/>
+            <ellipse cx="70" cy="20" rx="12" ry="25" fill="#FFF" stroke="#FF69B4" stroke-width="2" transform="rotate(15 70 20)"/>
+            <circle cx="35" cy="55" r="4" fill="#000"/><circle cx="65" cy="55" r="4" fill="#000"/>
+            <ellipse cx="50" cy="60" rx="4" ry="3" fill="#FFB6C1"/>
+            <path d="M 50 25 Q 30 10 20 30 Q 30 40 50 25 Z" fill="#FF69B4" stroke="#FF1493" stroke-width="2"/>
+            <path d="M 50 25 Q 70 10 80 30 Q 70 40 50 25 Z" fill="#FF69B4" stroke="#FF1493" stroke-width="2"/>
+            <circle cx="50" cy="25" r="4" fill="#FF1493"/>
+        </svg>
+        <h2>🔐 قصر حوراء السري</h2>
+        <p>اكتبي كلمة السر عشان تدخلين</p>
+        <input type="text" class="password-input" id="password-input" placeholder="****/**/**" maxlength="10">
+        <button class="password-btn" onclick="checkPassword()">دخول 🎀</button>
+        <p class="password-error" id="password-error">❌ كلمة السر غلط، حاولي مرة ثانية!</p>
+        <p class="password-hint">تلميح: تاريخ ميلاد حوراء</p>
+    </div>
+</div>
+
+<!-- 1. شاشة الأسئلة -->
+<div id="intro-screen" style="display: none;">
+    <div class="intro-box">
+        <svg class="melody-svg-top" viewBox="0 0 100 100">
+            <ellipse cx="50" cy="55" rx="35" ry="30" fill="#FFF" stroke="#FF69B4" stroke-width="2"/>
+            <ellipse cx="30" cy="20" rx="12" ry="25" fill="#FFF" stroke="#FF69B4" stroke-width="2" transform="rotate(-15 30 20)"/>
+            <ellipse cx="70" cy="20" rx="12" ry="25" fill="#FFF" stroke="#FF69B4" stroke-width="2" transform="rotate(15 70 20)"/>
+            <circle cx="35" cy="55" r="4" fill="#000"/><circle cx="65" cy="55" r="4" fill="#000"/>
+            <ellipse cx="50" cy="60" rx="4" ry="3" fill="#FFB6C1"/>
+            <path d="M 50 25 Q 30 10 20 30 Q 30 40 50 25 Z" fill="#FF69B4" stroke="#FF1493" stroke-width="2"/>
+            <path d="M 50 25 Q 70 10 80 30 Q 70 40 50 25 Z" fill="#FF69B4" stroke="#FF1493" stroke-width="2"/>
+            <circle cx="50" cy="25" r="4" fill="#FF1493"/>
+        </svg>
+        
+        <div id="question-1">
+            <h2 class="intro-question">تحبينه؟ 🥺🎀</h2>
+            <div class="btn-group">
+                <button class="cute-btn" onclick="answerYes()">اي 💖</button>
+                <button class="cute-btn no-btn" onclick="answerNo()">لا 💔</button>
+            </div>
+        </div>
+        <div id="msg-no" class="hidden-msg">
+            <p>هفف زعلت 😤💔</p>
+            <div class="btn-group">
+                <button class="cute-btn" onclick="answerJustKidding()">لا شاقه 😂</button>
+                <button class="cute-btn" onclick="answerForReal()">اي صدك 😢</button>
+            </div>
+        </div>
+        <div id="msg-yes" class="hidden-msg">
+            <p>فدوه للعسل الحلوهه القمر حوريه البحر 🌸🐰</p>
+            <button class="cute-btn" onclick="openMainSite()">افتحي الموقع 🎀</button>
+        </div>
+        <div id="msg-jk" class="hidden-msg">
+            <p>ثككككرررررراااا فدوه للعسل القمر الحلوهه حوريه البحر 😍💖</p>
+            <button class="cute-btn" onclick="openMainSite()">افتحي الموقع 🎀</button>
+        </div>
+        <div id="msg-real" class="hidden-msg">
+            <p>مىء بس احنه نحبج ونموت عليج كلنه اختنه وصديقتنه العزيزة حوريه البحر حوراء 🥺💕</p>
+            <button class="cute-btn" onclick="openMainSite()">افتحي الموقع 🎀</button>
+        </div>
+    </div>
+</div>
+
+<!-- 2. شاشة التحميل -->
+<div id="loading-screen">
+    <div class="loader-container"><div class="loader-bar" id="loader-bar"></div></div>
+    <div class="loader-text" id="loader-text">جاري تجهيز المفاجأة... 🎁</div>
+</div>
+
+<!-- 3. الشاشة الرئيسية -->
+<div id="main-screen">
+    <div class="bg-overlay-cute"></div>
+    
+    <div class="visitor-counter"><span>👀</span> <span id="visitor-count">1,452</span> زائر</div>
+
+    <div class="content-wrapper">
+        <div class="main-greeting">
+            <h1>🎉 كل عام وانتي بخير يا حوراء 🎉</h1>
+            <div class="sender">مقدمة من نوبر (نور المصطفى)</div>
+            <p>جعل الله أيامج كلها أفراح ومسرات، وعساج على القوة والصحة والعافية.<br>كل سنة وانتي أجمل وأحلى يا حورية البحر! 🧜‍♀️✨🎀</p>
+            <div class="age-counter">
+                <div class="age-box"><span class="age-num" id="years">0</span><span class="age-label">سنة</span></div>
+                <div class="age-box"><span class="age-num" id="months">0</span><span class="age-label">شهر</span></div>
+                <div class="age-box"><span class="age-num" id="days">0</span><span class="age-label">يوم</span></div>
+                <div class="age-box"><span class="age-num" id="seconds">0</span><span class="age-label">ثانية</span></div>
+            </div>
+        </div>
+
+        <div class="rooms-section">
+            <h2>🏰 غرف القصر (50 غرفة) 🏰</h2>
+            <div class="rooms-grid" id="rooms-grid"></div>
+        </div>
+
+        <div class="greetings-grid-section">
+            <h2>💌 معايدات من القلب 💌</h2>
+            <div class="greetings-grid" id="greetings-grid"></div>
+        </div>
+    </div>
+
+    <div class="music-toggle playing" id="music-btn" onclick="toggleMusic()">
+        <svg viewBox="0 0 24 24"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>
+    </div>
+</div>
+
+<script>
+// 0. كلمة السر
+function checkPassword() {
+    const input = document.getElementById('password-input').value.trim();
+    const error = document.getElementById('password-error');
+    const correctPassword = '2011/11/28';
+    
+    if (input === correctPassword) {
+        document.getElementById('password-screen').style.opacity = '0';
+        setTimeout(() => {
+            document.getElementById('password-screen').style.display = 'none';
+            document.getElementById('intro-screen').style.display = 'flex';
+        }, 500);
+        confetti({ particleCount: 100, spread: 80, origin: { y: 0.6 }, colors: ['#FFB6C1', '#FF69B4', '#FFFFFF'] });
+    } else {
+        error.style.display = 'block';
+        setTimeout(() => { error.style.display = 'none'; }, 3000);
+    }
+}
+
+// اضغط Enter للدخول
+document.getElementById('password-input').addEventListener('keypress', function(e) {
+    if (e.key === 'Enter') checkPassword();
+});
+
+// 1. الأسئلة
+function answerYes() { document.getElementById('question-1').style.display = 'none'; document.getElementById('msg-yes').style.display = 'block'; createHearts(20); }
+function answerNo() { document.getElementById('question-1').style.display = 'none'; document.getElementById('msg-no').style.display = 'block'; }
+function answerJustKidding() { document.getElementById('msg-no').style.display = 'none'; document.getElementById('msg-jk').style.display = 'block'; createHearts(30); }
+function answerForReal() { document.getElementById('msg-no').style.display = 'none'; document.getElementById('msg-real').style.display = 'block'; createHearts(15); }
+
+// 2. التحميل
+function openMainSite() {
+    document.getElementById('intro-screen').style.opacity = '0';
+    setTimeout(() => {
+        document.getElementById('intro-screen').style.display = 'none';
+        document.getElementById('loading-screen').style.display = 'flex';
+        document.getElementById('bg-music').volume = 0.5;
+        document.getElementById('bg-music').play().catch(e => console.log(e));
+        
+        let progress = 0;
+        const interval = setInterval(() => {
+            progress += 5;
+            document.getElementById('loader-bar').style.width = progress + '%';
+            if(progress === 50) document.getElementById('loader-text').innerText = "تجهيز المفاجآت... 🎁";
+            if (progress >= 100) { clearInterval(interval); setTimeout(showMainScreen, 500); }
+        }, 50);
+    }, 500);
+}
+
+// 3. عرض الموقع
+function showMainScreen() {
+    document.getElementById('loading-screen').style.display = 'none';
+    document.getElementById('main-screen').style.display = 'block';
+    confetti({ particleCount: 200, spread: 100, origin: { y: 0.6 }, colors: ['#FFB6C1', '#FF69B4', '#FFFFFF'] });
+    initGreetingsGrid();
+    initRoomsGrid();
+    initAgeCounter();
+    startFloatingMelodyItems();
+    startVisitorCounter();
+}
+
+// 4. العداد
+function initAgeCounter() {
+    const birthDate = new Date("2011-11-28T00:00:00");
+    setInterval(() => {
+        const now = new Date();
+        let years = now.getFullYear() - birthDate.getFullYear();
+        let months = now.getMonth() - birthDate.getMonth();
+        let days = now.getDate() - birthDate.getDate();
+        if (days < 0) { months--; days += new Date(now.getFullYear(), now.getMonth(), 0).getDate(); }
+        if (months < 0) { years--; months += 12; }
+        document.getElementById('years').innerText = years;
+        document.getElementById('months').innerText = months;
+        document.getElementById('days').innerText = days;
+        document.getElementById('seconds').innerText = Math.floor((now - birthDate) / 1000).toLocaleString();
+    }, 1000);
+}
+
+function startVisitorCounter() {
+    let count = 1452;
+    setInterval(() => {
+        if (Math.random() > 0.7) { count += Math.floor(Math.random() * 3) + 1; document.getElementById('visitor-count').innerText = count.toLocaleString(); }
+    }, 3000);
+}
+
+// 5. المعايدات
+const greetings = [
+    { name: "نوبر (نور المصطفى)", text: "جعل الله أيامج كلها أفراح ومسرات، وعساج على القوة والصحة والعافية. كل سنة وانتي أجمل وأحلى يا حورية البحر! 🧜‍♀️✨" },
+    { name: "أختج الحبيبة و الغالية نور", text: "يمكن عيد ميلادج خلص، بس الحلوين يستاهلون المعايدة أكثر من مرة، وتأخرت بالمعايدة الثانية مو معناته نسيتج، يمكن بس دا أحاول أزيد عدد أيام عيد ميلادج 😭🎀🎀 كل عام وانتي بخير يا حلوة، يا أجمل أخت صغيرة ومدللة (حتى لو مرات تسرقين كلاتي😭🌷). أتمنالج أيام مليانة ضحك وفرح، وسنين تحمل لج كل الأشياء اللي تحبينها، وتتحقق بيها كل أمنياتج، وعسى عمرج كله سعادة وراحة بال. وتبقين دائماً بخير ومبسوطة، وتظل ضحتج ما تفارقج🌚🎀✨✨" },
+    { name: "ايوته", text: "كل عام وانتي طيبه وبالف خير حوريتييي ربنا يجعل كل اعوامك سعيده وتكوني دايما مرتاحه وبخير وتحققين كل اللي تتمنيه وجعلك دوم سعيده 💓💓" },
+    { name: "توجي", text: "كل عام وانتي بخير. جعل الله ايامج كلها اعياد. ربي يحقق امانيج ويرفعج اعلى المراتب" },
+    { name: "اسكونور (علي)", text: "كل عام وانتي بخير🙂👍" },
+    { name: "ايمن بنديتا", text: "كل عام وهية بالف خير ان شاء الله ربي يحقق جميع طموحاتها واهدافها بلدنيا يارب" },
+    { name: "CR7 ROMEO", text: "كل عام وانتي ب كوارديليون خير وصحة وسلامة وعافية" },
+    { name: "CR7 ROMEO", text: "كل عام وانتي شمس مشرقة وقمراً مضيء.. كل. عام وانتي اخت وسند الي.. ان شاء الله اشوفج باعلى المراتب وتحقق كل امنياتج" },
+    { name: "Quinn * DM", text: "كل عام وانتي بخير يا احلى حورور عمر النسر ان شاء الله احيج 🧽" }
+];
+
+function initGreetingsGrid() {
+    const grid = document.getElementById('greetings-grid');
+    grid.innerHTML = '';
+    greetings.forEach(g => {
+        const card = document.createElement('div');
+        card.className = 'greeting-card-static';
+        card.innerHTML = `<h4>${g.name}</h4><p>${g.text}</p>`;
+        grid.appendChild(card);
+    });
+}
+
+// 6. الغرف
+const roomList = [
+    { name: "غرفة الكيكة", file: "cake.html", icon: "🎂" },
+    { name: "غرفة الألعاب", file: "games.html", icon: "🎮" },
+    { name: "غرفة الذكريات", file: "memories.html", icon: "📸" },
+    { name: "غرفة الأدعية", file: "prayers.html", icon: "🤲" },
+    { name: "غرفة الحفلة", file: "party.html", icon: "🎉" },
+    { name: "غرفة الهدايا", file: "gifts.html", icon: "🎁" },
+    { name: "غرفة الأمنيات", file: "wishlist.html", icon: "🌟" },
+    { name: "غرفة الصور", file: "gallery.html", icon: "🖼️" },
+    { name: "غرفة الأسرار", file: "secrets.html", icon: "💌" },
+    { name: "غرفة التحديات", file: "challenges.html", icon: "🏆" },
+    { name: "غرفة الأغاني", file: "songs.html", icon: "🎵" },
+    { name: "غرفة التوقعات", file: "predictions.html", icon: "🔮" },
+    { name: "غرفة الأبراج", file: "horoscope.html", icon: "♈" },
+    { name: "غرفة الأسئلة", file: "quiz.html", icon: "❓" },
+    { name: "غرفة القصص", file: "stories.html", icon: "📖" },
+    { name: "غرفة الفيديوهات", file: "videos.html", icon: "🎬" },
+    { name: "غرفة الحلويات", file: "sweets.html", icon: "🍰" },
+    { name: "غرفة الزهور", file: "flowers.html", icon: "🌹" },
+    { name: "غرفة النجوم", file: "stars.html", icon: "⭐" },
+    { name: "غرفة القمر", file: "moon.html", icon: "🌙" },
+    { name: "غرفة البحر", file: "sea.html", icon: "🌊" },
+    { name: "غرفة الغيوم", file: "clouds.html", icon: "☁️" },
+    { name: "غرفة الفضاء", file: "space.html", icon: "🚀" },
+    { name: "غرفة الألوان", file: "colors.html", icon: "🌈" },
+    { name: "غرفة الأصدقاء", file: "friends.html", icon: "👭" },
+    { name: "غرفة العائلة", file: "family.html", icon: "👨‍👩‍👧" },
+    { name: "غرفة الحب", file: "love.html", icon: "❤️" },
+    { name: "غرفة السلام", file: "peace.html", icon: "🕊️" },
+    { name: "غرفة الأمل", file: "hope.html", icon: "🌅" },
+    { name: "غرفة الأحلام", file: "dreams.html", icon: "💭" },
+    { name: "غرفة النجاح", file: "success.html", icon: "🏅" },
+    { name: "غرفة السعادة", file: "happiness.html", icon: "😊" },
+    { name: "غرفة الضحك", file: "laughter.html", icon: "😂" },
+    { name: "غرفة الدموع", file: "tears.html", icon: "😢" },
+    { name: "غرفة الحنين", file: "nostalgia.html", icon: "🕰️" },
+    { name: "غرفة المستقبل", file: "future.html", icon: "🔮" },
+    { name: "غرفة الماضي", file: "past.html", icon: "📜" },
+    { name: "غرفة الحاضر", file: "present.html", icon: "🎁" },
+    { name: "غرفة الطعام", file: "food.html", icon: "🍕" },
+    { name: "غرفة الشراب", file: "drinks.html", icon: "🥤" },
+    { name: "غرفة اللبس", file: "clothes.html", icon: "👗" },
+    { name: "غرفة الأكسسوارات", file: "accessories.html", icon: "💍" },
+    { name: "غرفة الأحذية", file: "shoes.html", icon: "👠" },
+    { name: "غرفة الحقائب", file: "bags.html", icon: "👜" },
+    { name: "غرفة العطور", file: "perfumes.html", icon: "🌸" },
+    { name: "غرفة المكياج", file: "makeup.html", icon: "💄" },
+    { name: "غرفة الشعر", file: "hair.html", icon: "💇‍♀️" },
+    { name: "غرفة الأظافر", file: "nails.html", icon: "💅" },
+    { name: "غرفة الحظ", file: "luck.html", icon: "🍀" }
+];
+
+function initRoomsGrid() {
+    const grid = document.getElementById('rooms-grid');
+    grid.innerHTML = '';
+    roomList.forEach(room => {
+        const card = document.createElement('div');
+        card.className = 'room-card';
+        card.onclick = () => openRoom(room.file);
+        card.innerHTML = `<div style="font-size: 2rem;">${room.icon}</div><h3>${room.name}</h3><p>اضغطي للدخول</p>`;
+        grid.appendChild(card);
+    });
+}
+
+// 7. تأثيرات My Melody
+const melodySvgs = [
+    `<svg width="40" height="40" viewBox="0 0 100 100"><path d="M 50 50 Q 20 20 10 50 Q 20 80 50 50 Z" fill="#FF69B4" stroke="#FF1493" stroke-width="2"/><path d="M 50 50 Q 80 20 90 50 Q 80 80 50 50 Z" fill="#FF69B4" stroke="#FF1493" stroke-width="2"/><circle cx="50" cy="50" r="8" fill="#FF1493"/></svg>`,
+    `<svg width="40" height="40" viewBox="0 0 100 100"><ellipse cx="50" cy="55" rx="35" ry="30" fill="#FFF" stroke="#FF69B4" stroke-width="2"/><ellipse cx="30" cy="20" rx="12" ry="25" fill="#FFF" stroke="#FF69B4" stroke-width="2" transform="rotate(-15 30 20)"/><ellipse cx="70" cy="20" rx="12" ry="25" fill="#FFF" stroke="#FF69B4" stroke-width="2" transform="rotate(15 70 20)"/><circle cx="35" cy="55" r="4" fill="#000"/><circle cx="65" cy="55" r="4" fill="#000"/></svg>`,
+    `<svg width="30" height="30" viewBox="0 0 24 24" fill="#FF69B4"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>`
+];
+
+function createHearts(count) {
+    for (let i = 0; i < count; i++) {
+        setTimeout(() => {
+            const item = document.createElement('div');
+            item.className = 'floating-item';
+            item.innerHTML = melodySvgs[Math.floor(Math.random() * melodySvgs.length)];
+            item.style.left = Math.random() * 100 + 'vw';
+            item.style.animationDuration = (Math.random() * 3 + 4) + 's';
+            document.body.appendChild(item);
+            setTimeout(() => item.remove(), 7000);
+        }, i * 100);
+    }
+}
+function startFloatingMelodyItems() { setInterval(() => { createHearts(1); }, 800); }
+
+// 8. أثر الماوس
+document.addEventListener('mousemove', function(e) {
+    if (Math.random() > 0.8) {
+        const sparkle = document.createElement('div');
+        sparkle.className = 'click-sparkle';
+        sparkle.innerHTML = `<svg width="15" height="15" viewBox="0 0 24 24" fill="#FFB6C1"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>`;
+        sparkle.style.left = e.pageX + 'px';
+        sparkle.style.top = e.pageY + 'px';
+        sparkle.style.setProperty('--tx', (Math.random() - 0.5) * 50 + 'px');
+        sparkle.style.setProperty('--ty', (Math.random() - 0.5) * 50 - 20 + 'px');
+        document.body.appendChild(sparkle);
+        setTimeout(() => sparkle.remove(), 800);
+    }
+});
+
+// 9. الموسيقى
+let isPlaying = true;
+function toggleMusic() {
+    const music = document.getElementById('bg-music');
+    if (isPlaying) { music.pause(); document.getElementById('music-btn').classList.remove('playing'); isPlaying = false; } 
+    else { music.play(); document.getElementById('music-btn').classList.add('playing'); isPlaying = true; }
+}
+
+// 10. SPA
+const iframe = document.getElementById('room-iframe');
+const closeBtn = document.getElementById('close-room-btn');
+
+function openRoom(url) {
+    iframe.src = url;
+    iframe.classList.add('active');
+    closeBtn.classList.add('show');
+}
+
+function closeRoom() {
+    iframe.classList.remove('active');
+    closeBtn.classList.remove('show');
+    setTimeout(() => { iframe.src = ''; }, 500);
+}
+</script>
+</body>
+</html>

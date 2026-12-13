@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+<style>
+:root { 
+    --melody-pink: #FFB6C1; 
+    --melody-dark-pink: #FF69B4; 
+    --melody-light-pink: #FFF0F5; 
+    --melody-text: #5C3A4D; 
+    --melody-gold: #FFD700;
+    --melody-purple: #DDA0DD;
+    --melody-blue: #87CEEB;
+    --melody-green: #90EE90;
+    --font-main: 'Cairo', sans-serif; 
+    --shadow-cute: 0 10px 25px rgba(255, 105, 180, 0.3);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
+body, html { width: 100%; height: 100%; overflow-y: auto; overflow-x: hidden; font-family: var(--font-main); background: transparent; color: var(--melody-text); scroll-behavior: smooth; }
+
+::-webkit-scrollbar { width: 10px; }
+::-webkit-scrollbar-track { background: #FFF0F5; }
+::-webkit-scrollbar-thumb { background: var(--melody-pink); border-radius: 10px; }
+::-webkit-scrollbar-thumb:hover { background: var(--melody-dark-pink); }
+
+.scroll-wrapper { width: 100%; min-height: 100%; display: flex; flex-direction: column; align-items: center; padding: 20px; padding-bottom: 80px; position: relative; z-index: 10; }
+
+.header-title { text-align: center; margin-top: 10px; margin-bottom: 20px; z-index: 10; animation: bounceIn 0.8s; }
+@keyframes bounceIn { 0% { transform: scale(0.5); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+.header-title h1 { font-size: 2.2rem; color: var(--melody-dark-pink); text-shadow: 2px 2px 0px #fff, 0 0 20px rgba(255,105,180,0.5); background: rgba(255, 255, 255, 0.9); display: inline-block; padding: 10px 40px; border-radius: 30px; border: 3px dashed var(--melody-pink); animation: floatSoft 4s ease-in-out infinite; }
+@keyframes floatSoft { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+.header-title p { font-size: 1.1rem; color: var(--melody-text); margin-top: 15px; font-weight: bold; background: rgba(255,255,255,0.8); padding: 5px 15px; border-radius: 10px; display: inline-block;}
+
+.tabs-container { display: flex; gap: 10px; margin-bottom: 30px; background: rgba(255,255,255,0.9); padding: 10px; border-radius: 25px; border: 3px solid var(--melody-pink); z-index: 100; flex-wrap: wrap; justify-content: center; box-shadow: var(--shadow-cute); }
+.tab-btn { background: #fff; border: 2px solid var(--melody-pink); color: var(--melody-text); padding: 10px 20px; border-radius: 20px; font-weight: 900; font-family: var(--font-main); cursor: pointer; transition: 0.3s; font-size: 0.9rem; }
+.tab-btn.active { background: var(--melody-dark-pink); color: #fff; transform: scale(1.05); box-shadow: 0 5px 15px rgba(255,105,180,0.5); }
+.tab-btn:hover { transform: scale(1.05); }
+
+.game-container { width: 100%; max-width: 1000px; display: flex; flex-direction: column; align-items: center; margin-bottom: 40px; min-height: 400px; }
+.hidden { display: none !important; }
+
+.joke-machine { background: linear-gradient(135deg, #FFFACD, #FFB6C1); border: 4px solid var(--melody-gold); border-radius: 25px; padding: 30px 20px; width: 100%; box-shadow: var(--shadow-cute); display: flex; flex-direction: column; align-items: center; position: relative; overflow: hidden; min-height: 500px; }
+.joke-display { background: #fff; border: 3px solid var(--melody-gold); border-radius: 20px; padding: 40px; width: 100%; max-width: 600px; min-height: 200px; display: flex; justify-content: center; align-items: center; text-align: center; font-size: 1.3rem; font-weight: bold; color: var(--melody-text); margin-bottom: 20px; transition: 0.5s; box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
+.joke-display.highlight { background: #FFFACD; border-color: var(--melody-dark-pink); transform: scale(1.02); }
+.joke-btn { background: var(--melody-dark-pink); color: #fff; border: none; padding: 15px 40px; border-radius: 30px; font-weight: bold; cursor: pointer; font-family: var(--font-main); font-size: 1.2rem; transition: 0.3s; box-shadow: 0 5px 15px rgba(255,105,180,0.4); margin-bottom: 20px; }
+.joke-btn:hover { background: #FF1493; transform: scale(1.05); }
+.joke-categories { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+.category-btn { background: #fff; border: 2px solid var(--melody-gold); color: var(--melody-text); padding: 8px 18px; border-radius: 15px; font-weight: bold; cursor: pointer; font-family: var(--font-main); font-size: 0.9rem; transition: 0.3s; }
+.category-btn:hover { background: var(--melody-gold); color: #fff; }
+
+.laugh-test { background: #fff; border: 4px solid var(--melody-pink); border-radius: 25px; padding: 40px; width: 100%; max-width: 700px; box-shadow: var(--shadow-cute); text-align: center; }
+.laugh-test h2 { color: var(--melody-dark-pink); margin-bottom: 20px; font-size: 1.5rem; }
+.scenario { font-size: 1.3rem; font-weight: bold; color: var(--melody-text); margin-bottom: 25px; line-height: 1.8; }
+.reactions { display: flex; gap: 15px; justify-content: center; flex-wrap: wrap; margin-bottom: 20px; }
+.reaction-btn { background: var(--melody-light-pink); border: 3px solid var(--melody-pink); padding: 15px 30px; border-radius: 20px; font-weight: bold; cursor: pointer; font-family: var(--font-main); font-size: 1.1rem; transition: 0.3s; color: var(--melody-text); }
+.reaction-btn:hover { background: var(--melody-pink); color: #fff; transform: scale(1.05); }
+.result-text { font-size: 1.3rem; font-weight: bold; color: var(--melody-dark-pink); min-height: 50px; margin-top: 20px; }
+
+.cannon-container { background: linear-gradient(to bottom, #87CEEB, #FFFACD); border: 4px solid var(--melody-blue); border-radius: 25px; padding: 20px; width: 100%; box-shadow: var(--shadow-cute); display: flex; flex-direction: column; align-items: center; position: relative; overflow: hidden; min-height: 500px; }
+.cannon-btn { background: var(--melody-dark-pink); color: #fff; border: 4px solid #fff; padding: 20px 50px; border-radius: 50px; font-weight: 900; cursor: pointer; font-family: var(--font-main); font-size: 1.5rem; transition: 0.3s; box-shadow: 0 0 30px rgba(255,105,180,0.5); z-index: 20; margin-top: 20px; }
+.cannon-btn:hover { transform: scale(1.1); box-shadow: 0 0 60px rgba(255,105,180,0.8); }
+.flying-emoji { position: fixed; font-size: 3rem; pointer-events: none; z-index: 1000; animation: flyUp 2s ease-out forwards; }
+@keyframes flyUp { 0% { transform: translateY(0) scale(1); opacity: 1; } 100% { transform: translateY(-100vh) scale(2); opacity: 0; } }
+
+.modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(255, 240, 245, 0.95); backdrop-filter: blur(5px); z-index: 2000; display: none; justify-content: center; align-items: center; padding: 20px; }
+.modal-content { background: #fff; border: 4px solid var(--melody-dark-pink); border-radius: 25px; padding: 30px; max-width: 500px; width: 100%; text-align: center; position: relative; box-shadow: 0 15px 35px rgba(255,105,180,0.3); animation: popIn 0.4s; }
+@keyframes popIn { 0% { transform: scale(0.8); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+.modal-content h3 { color: var(--melody-dark-pink); margin-bottom: 15px; font-size: 1.5rem; }
+.modal-content p { font-size: 1.2rem; line-height: 1.8; color: var(--melody-text); margin-bottom: 20px; font-weight: bold; }
+.close-modal { position: absolute; top: 10px; left: 10px; background: var(--melody-pink); border: none; color: #fff; width: 35px; height: 35px; border-radius: 50%; cursor: pointer; font-weight: bold; font-size: 1.2rem; }
+
+@media (max-width: 768px) {
+    .header-title h1 { font-size: 1.6rem; }
+    .joke-display { font-size: 1.1rem; padding: 20px; }
+    .scenario { font-size: 1.1rem; }
+}
+</style>
+</head>
+<body>
+
+<div class="scroll-wrapper">
+    <div class="header-title">
+        <h1>😂 غرفة الضحك 😂</h1>
+        <p>نكت وضحك ووناسة!</p>
+    </div>
+
+    <div class="tabs-container">
+        <button class="tab-btn active" onclick="switchTab(1)">😂 مولد النكت</button>
+        <button class="tab-btn" onclick="switchTab(2)">😄 اختبار الضحك</button>
+        <button class="tab-btn" onclick="switchTab(3)">💥 مدفع الضحك</button>
+    </div>
+
+    <div id="game1" class="game-container">
+        <div class="joke-machine">
+            <div class="joke-display" id="joke-display">اضغطي "نكتة جديدة" عشان تبدأي!</div>
+            <button class="joke-btn" onclick="getRandomJoke()">😂 نكتة جديدة</button>
+            <div class="joke-categories" id="joke-categories"></div>
+        </div>
+    </div>
+
+    <div id="game2" class="game-container hidden">
+        <div class="laugh-test">
+            <h2>😄 هل أنتِ تضحكين بسرعة؟</h2>
+            <div class="scenario" id="scenario">اضغطي على الزر عشان يطلعلك موقف مضحك</div>
+            <div class="reactions" id="reactions"></div>
+            <div class="result-text" id="result-text"></div>
+            <button class="joke-btn" style="margin-top: 20px;" onclick="startLaughTest()">🎭 ابدئي الاختبار</button>
+        </div>
+    </div>
+
+    <div id="game3" class="game-container hidden">
+        <div class="cannon-container">
+            <h2 style="color: var(--melody-dark-pink); font-size: 1.5rem; text-align: center; margin-bottom: 20px;">💥 مدفع الضحك 💥</h2>
+            <p style="text-align: center; font-weight: bold; color: var(--melody-text); margin-bottom: 20px;">اضغطي على الزر عشان تنطلق الضحكات!</p>
+            <button class="cannon-btn" onclick="fireCannon()">💥 اضغطي هنا! 💥</button>
+        </div>
+    </div>
+</div>
+
+<script>
+let currentJokeCategory = 'all';
+let currentScenarioIndex = 0;
+let laughTestScore = 0;
+
+const jokes = {
+    all: [
+        'قالوا للثور: ليش عيونك حمر؟ قال: لأني أشرب ماي من الخزانة اللي مكتوب عليها "سم"!',
+        'مرة واحد اشترى كيلو موز، رجع البيت لقي نصه مأكول. سأل مرته: منو أكل الموز؟ قالت: القط. قال: والقط شلون يأكل موز؟ قالت: نفس طريقتك!',
+        'واحد راح للدكتور قاله: دكتور، كل ما آكل آيس كريم يجيني صداع. قاله الدكتور: جرب تاكله بشوكة!',
+        'مرة واحد غبي اشترى سيارة، رجع البيت قال لمرته: تعالي شوفي السيارة. قالت: وينها؟ قال: في الشارع. قالت: ليش ما دخلتها؟ قال: الشارع ضيق!',
+        'واحد قال لصاحبه: عندي كلب ذكي، كل ما أقول له "تعال" يجي. قال صاحبه: هذا مو ذكي، هذا مطيع!',
+        'مرة واحد راح يشتري خبز، قال للخباز: عندك خبز؟ قال: لا. راح مرة ثانية قال: عندك خبز؟ قال: لا. راح مرة ثالثة قال: عندك خبز؟ قال: لا. قال: طيب عندك خبز؟'
+    ],
+    school: [
+        'الأستاذ: ليش ما درست؟ الطالب: لأني كنت أدرس. الأستاذ: طيب ليش ما نجحت؟ الطالب: لأني ما درست زين!',
+        'الأستاذ: أعطني مثال على كلمة "مستحيل". الطالب: إنك تعطيني درجة كاملة!',
+        'الأستاذ: وين واجبك؟ الطالب: أكلته البقرة! الأستاذ: عندكم بقرة؟ الطالب: لا، بس عندي خيال واسع!',
+        'الأستاذ: لو عندك 10 تفاحات وأعطيت صاحبك 3، شكد يبقى عندك؟ الطالب: 10، لأن صاحبي ما ياخذ شي مني!',
+        'الأستاذ: شنو يعني "حبر"؟ الطالب: حبر يعني "حبر"! الأستاذ: صح، بس شنو معناه؟ الطالب: معناه "حبر"!'
+    ],
+    mom: [
+        'أمي قالت لي: نظف غرفتك. قلتلها: أنا مو فاضي. قالت: طيب نظف المطبخ. قلتلها: أنا مو فاضي. قالت: طيب نظف الحمام. قلتلها: طيب، أنا فاضي!',
+        'أمي: ليش ما تاكل؟ أنا: مو جوعان. أمي: طيب كل شوية. أنا: طيب. أمي: ليش ما تاكل؟!',
+        'أمي: وين رايح؟ أنا: عند صاحبي. أمي: لا تروح. أنا: ليش؟ أمي: لأني أقول لا!',
+        'أمي: هذا الأكل مو زين. أنا: طيب. أمي: ليش ما تاكل؟!',
+        'أمي: عندك امتحان؟ أنا: لا. أمي: طيب ليش تدرس؟ أنا: عشان الامتحان. أمي: ما قلتلي عندك امتحان؟!'
+    ],
+    animals: [
+        'ليش السمك ما يطلع على الشجرة؟ لأن ماكو سمك يطلع على الشجرة!',
+        'ليش القط يخاف من الماي؟ لأن القط ما يعرف يسبح!',
+        'ليش الديك يصيح الصبح؟ لأن ما عنده ساعة منبه!',
+        'ليش الكلب يهز ذيله؟ لأن الذيل ما يقدر يهز الكلب!',
+        'ليش الأرنب عنده أذان طويلة؟ عشان يسمع الأكل من بعيد!'
+    ]
+};
+
+const scenarios = [
+    { text: 'واحد عطس في المطعم، كل الناس قالوا: يرحمك الله. إلا واحد قال: ليش عطست؟', reactions: ['😂 أضحك', '😐 ما أضحك'], score: [10, 0] },
+    { text: 'صاحبك قالك: عندي خبر حلو وخبر مر. الحلو: عندك امتحان. المر: اليوم!', reactions: ['😂 أضحك', '😐 ما أضحك'], score: [10, 0] },
+    { text: 'الأستاذ قال: منو يريد يجاوب؟ رفعت إيدك. قال: طيب، أنتِ، شنو سؤالي؟', reactions: ['😂 أضحك', '😐 ما أضحك'], score: [10, 0] },
+    { text: 'أمك قالتلك: نظف غرفتك. قلتلها: أنا نظفتها. قالت: طيب، نظفها مرة ثانية!', reactions: ['😂 أضحك', '😐 ما أضحك'], score: [10, 0] },
+    { text: 'واحد راح للدكتور قاله: دكتور، كل ما آكل آيس كريم يجيني صداع. قاله: جرب تاكله بشوكة!', reactions: ['😂 أضحك', '😐 ما أضحك'], score: [10, 0] }
+];
+
+const emojis = ['😂', '🤣', '😆', '😄', '😁', '😹', '🤪'];
+
+function switchTab(tabNum) {
+    document.querySelectorAll('.tab-btn').forEach((btn, index) => {
+        btn.classList.toggle('active', index === tabNum - 1);
+    });
+    for (let i = 1; i <= 3; i++) {
+        document.getElementById(`game${i}`).classList.toggle('hidden', i !== tabNum);
+    }
+    if (tabNum === 1) initJokeCategories();
+}
+
+function initJokeCategories() {
+    const container = document.getElementById('joke-categories');
+    if (container.children.length > 0) return;
+    const categories = [
+        { id: 'all', name: 'الكل' },
+        { id: 'school', name: 'مدرسة' },
+        { id: 'mom', name: 'أمي' },
+        { id: 'animals', name: 'حيوانات' }
+    ];
+    categories.forEach(cat => {
+        const btn = document.createElement('button');
+        btn.className = 'category-btn';
+        btn.innerText = cat.name;
+        btn.onclick = () => {
+            currentJokeCategory = cat.id;
+            getRandomJoke();
+        };
+        container.appendChild(btn);
+    });
+}
+
+function getRandomJoke() {
+    let categoryJokes = jokes[currentJokeCategory] || jokes['all'];
+    const randomJoke = categoryJokes[Math.floor(Math.random() * categoryJokes.length)];
+    const display = document.getElementById('joke-display');
+    display.innerText = randomJoke;
+    display.classList.add('highlight');
+    setTimeout(() => display.classList.remove('highlight'), 2000);
+    confetti({ particleCount: 50, spread: 60, origin: { y: 0.6 }, colors: ['#FFD700', '#FF69B4', '#FFFFFF'] });
+}
+
+function startLaughTest() {
+    laughTestScore = 0;
+    currentScenarioIndex = 0;
+    loadScenario();
+}
+
+function loadScenario() {
+    if (currentScenarioIndex >= scenarios.length) {
+        showTestResult();
+        return;
+    }
+    const scenario = scenarios[currentScenarioIndex];
+    document.getElementById('scenario').innerText = scenario.text;
+    const reactionsDiv = document.getElementById('reactions');
+    reactionsDiv.innerHTML = '';
+    scenario.reactions.forEach((reaction, index) => {
+        const btn = document.createElement('button');
+        btn.className = 'reaction-btn';
+        btn.innerText = reaction;
+        btn.onclick = () => {
+            laughTestScore += scenario.score[index];
+            currentScenarioIndex++;
+            confetti({ particleCount: 20, spread: 40, origin: { y: 0.6 } });
+            loadScenario();
+        };
+        reactionsDiv.appendChild(btn);
+    });
+    document.getElementById('result-text').innerText = '';
+}
+
+function showTestResult() {
+    const resultText = document.getElementById('result-text');
+    if (laughTestScore >= 40) {
+        resultText.innerText = '😂 أنتِ تضحكين بسرعة! عندك روح حلوة ومرحة.';
+    } else if (laughTestScore >= 20) {
+        resultText.innerText = '😄 أنتِ تضحكين بشكل متوسط. تحبين الضحك بس مو دايماً.';
+    } else {
+        resultText.innerText = '😐 أنتِ ما تضحكين بسرعة. تحتاجين شوية نكت حلوة!';
+    }
+    confetti({ particleCount: 100, spread: 80, origin: { y: 0.6 } });
+}
+
+function fireCannon() {
+    for (let i = 0; i < 30; i++) {
+        setTimeout(() => {
+            const emoji = document.createElement('div');
+            emoji.className = 'flying-emoji';
+            emoji.innerText = emojis[Math.floor(Math.random() * emojis.length)];
+            emoji.style.left = Math.random() * 100 + 'vw';
+            emoji.style.top = '100vh';
+            emoji.style.animationDuration = (Math.random() * 1 + 1.5) + 's';
+            emoji.style.fontSize = (Math.random() * 20 + 20) + 'px';
+            document.body.appendChild(emoji);
+            setTimeout(() => emoji.remove(), 2500);
+        }, i * 50);
+    }
+    confetti({ particleCount: 200, spread: 120, origin: { y: 0.6 }, colors: ['#FFD700', '#FF69B4', '#FFFFFF', '#87CEEB'] });
+}
+
+window.onload = () => {
+    initJokeCategories();
+};
+</script>
+</body>
+</html>

@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+<style>
+:root { 
+    --melody-pink: #FFB6C1; 
+    --melody-dark-pink: #FF69B4; 
+    --melody-light-pink: #FFF0F5; 
+    --melody-text: #5C3A4D; 
+    --melody-gold: #FFD700;
+    --melody-purple: #DDA0DD;
+    --font-main: 'Cairo', sans-serif; 
+    --shadow-cute: 0 10px 25px rgba(255, 105, 180, 0.3);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
+body, html { width: 100%; height: 100%; overflow-y: auto; overflow-x: hidden; font-family: var(--font-main); background: transparent; color: var(--melody-text); scroll-behavior: smooth; }
+
+::-webkit-scrollbar { width: 10px; }
+::-webkit-scrollbar-track { background: #FFF0F5; }
+::-webkit-scrollbar-thumb { background: var(--melody-pink); border-radius: 10px; }
+::-webkit-scrollbar-thumb:hover { background: var(--melody-dark-pink); }
+
+.scroll-wrapper { width: 100%; min-height: 100%; display: flex; flex-direction: column; align-items: center; padding: 20px; padding-bottom: 80px; position: relative; z-index: 10; }
+
+/* العنوان */
+.header-title { text-align: center; margin-top: 10px; margin-bottom: 20px; z-index: 10; animation: bounceIn 0.8s; }
+@keyframes bounceIn { 0% { transform: scale(0.5); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+.header-title h1 { font-size: 2.2rem; color: var(--melody-dark-pink); text-shadow: 2px 2px 0px #fff, 0 0 20px rgba(255,105,180,0.5); background: rgba(255, 255, 255, 0.9); display: inline-block; padding: 10px 40px; border-radius: 30px; border: 3px dashed var(--melody-pink); animation: floatSoft 4s ease-in-out infinite; }
+@keyframes floatSoft { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+.header-title p { font-size: 1.1rem; color: var(--melody-text); margin-top: 15px; font-weight: bold; background: rgba(255,255,255,0.8); padding: 5px 15px; border-radius: 10px; display: inline-block;}
+
+/* شريط التنقل */
+.tabs-container { display: flex; gap: 10px; margin-bottom: 30px; background: rgba(255,255,255,0.9); padding: 10px; border-radius: 25px; border: 3px solid var(--melody-pink); z-index: 100; flex-wrap: wrap; justify-content: center; box-shadow: var(--shadow-cute); }
+.tab-btn { background: #fff; border: 2px solid var(--melody-pink); color: var(--melody-text); padding: 10px 20px; border-radius: 20px; font-weight: 900; font-family: var(--font-main); cursor: pointer; transition: 0.3s; font-size: 0.9rem; }
+.tab-btn.active { background: var(--melody-dark-pink); color: #fff; transform: scale(1.05); box-shadow: 0 5px 15px rgba(255,105,180,0.5); }
+.tab-btn:hover { transform: scale(1.05); }
+
+/* الحاويات */
+.game-container { width: 100%; max-width: 900px; display: flex; flex-direction: column; align-items: center; margin-bottom: 40px; min-height: 400px; }
+.hidden { display: none !important; }
+
+/* =========================================
+   اللعبة 1: الذاكرة (Memory Match)
+   ========================================= */
+.memory-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; max-width: 500px; width: 100%; margin-bottom: 20px; }
+.memory-card { aspect-ratio: 1; background: var(--melody-pink); border-radius: 15px; display: flex; justify-content: center; align-items: center; font-size: 2rem; cursor: pointer; transition: 0.3s; border: 3px solid #fff; box-shadow: var(--shadow-cute); }
+.memory-card.flipped { background: #fff; }
+.memory-card.matched { background: #E0FFE0; border-color: #00FF7F; cursor: default; }
+.memory-card .front { display: block; }
+.memory-card .back { display: none; }
+.memory-card.flipped .front, .memory-card.matched .front { display: none; }
+.memory-card.flipped .back, .memory-card.matched .back { display: block; }
+.game-info { font-size: 1.2rem; font-weight: bold; color: var(--melody-dark-pink); margin-bottom: 20px; }
+.restart-btn { background: var(--melody-dark-pink); color: #fff; border: none; padding: 10px 30px; border-radius: 20px; font-weight: bold; cursor: pointer; font-family: var(--font-main); font-size: 1rem; transition: 0.3s; margin-top: 10px; }
+.restart-btn:hover { transform: scale(1.05); }
+
+/* =========================================
+   اللعبة 2: السرعة (Reaction Time)
+   ========================================= */
+.reaction-area { width: 100%; max-width: 500px; height: 300px; border-radius: 20px; display: flex; justify-content: center; align-items: center; cursor: pointer; transition: 0.3s; box-shadow: var(--shadow-cute); border: 4px solid #fff; }
+.reaction-area.waiting { background: #FFB6C1; }
+.reaction-area.ready { background: #00FF7F; }
+.reaction-area.go { background: #FFD700; }
+.reaction-text { font-size: 1.5rem; font-weight: bold; color: #fff; text-shadow: 2px 2px 4px rgba(0,0,0,0.3); text-align: center; padding: 20px; }
+
+/* =========================================
+   اللعبة 3: الرياضيات (Math Challenge)
+   ========================================= */
+.math-container { background: #fff; padding: 40px; border-radius: 25px; border: 4px solid var(--melody-pink); text-align: center; box-shadow: var(--shadow-cute); width: 100%; max-width: 500px; }
+.math-question { font-size: 3rem; font-weight: 900; color: var(--melody-dark-pink); margin-bottom: 20px; }
+.math-options { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+.math-option-btn { background: #FFF0F5; border: 3px solid var(--melody-pink); padding: 15px; border-radius: 15px; font-size: 1.5rem; font-weight: bold; cursor: pointer; font-family: var(--font-main); transition: 0.3s; color: var(--melody-text); }
+.math-option-btn:hover { background: var(--melody-pink); color: #fff; transform: scale(1.05); }
+.math-score { font-size: 1.2rem; font-weight: bold; color: var(--melody-dark-pink); margin-top: 20px; }
+
+/* =========================================
+   اللعبة 4: التخمين (Guess the Number)
+   ========================================= */
+.guess-container { background: #fff; padding: 40px; border-radius: 25px; border: 4px solid var(--melody-pink); text-align: center; box-shadow: var(--shadow-cute); width: 100%; max-width: 500px; }
+.guess-input { display: flex; gap: 10px; justify-content: center; margin: 20px 0; }
+.guess-input input { width: 120px; height: 60px; font-size: 2rem; text-align: center; border: 3px solid var(--melody-pink); border-radius: 15px; font-family: var(--font-main); color: var(--melody-dark-pink); font-weight: 900; outline: none; }
+.guess-input button { background: var(--melody-dark-pink); color: #fff; border: none; padding: 0 30px; border-radius: 15px; font-weight: bold; cursor: pointer; font-family: var(--font-main); font-size: 1.2rem; transition: 0.3s; }
+.guess-input button:hover { transform: scale(1.05); background: #FF1493; }
+.guess-message { font-size: 1.2rem; font-weight: bold; margin-top: 15px; color: var(--melody-dark-pink); }
+
+/* النافذة المنبثقة */
+.modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(255, 240, 245, 0.95); backdrop-filter: blur(5px); z-index: 2000; display: none; justify-content: center; align-items: center; padding: 20px; }
+.modal-content { background: #fff; border: 4px solid var(--melody-dark-pink); border-radius: 25px; padding: 30px; max-width: 500px; width: 100%; text-align: center; position: relative; box-shadow: 0 15px 35px rgba(255,105,180,0.3); animation: popIn 0.4s; }
+@keyframes popIn { 0% { transform: scale(0.8); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+.modal-content h3 { color: var(--melody-dark-pink); margin-bottom: 15px; font-size: 1.5rem; }
+.modal-content p { font-size: 1.2rem; line-height: 1.8; color: var(--melody-text); margin-bottom: 20px; font-weight: bold; }
+.close-modal { position: absolute; top: 10px; left: 10px; background: var(--melody-pink); border: none; color: #fff; width: 35px; height: 35px; border-radius: 50%; cursor: pointer; font-weight: bold; font-size: 1.2rem; }
+
+@media (max-width: 768px) {
+    .header-title h1 { font-size: 1.6rem; }
+    .memory-grid { grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    .math-options { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<div class="scroll-wrapper">
+    <div class="header-title">
+        <h1>🏆 غرفة التحديات 🏆</h1>
+        <p>4 تحديات ممتعة عشان تثبتين شطارتج!</p>
+    </div>
+
+    <div class="tabs-container">
+        <button class="tab-btn active" onclick="switchTab(1)">🧠 الذاكرة</button>
+        <button class="tab-btn" onclick="switchTab(2)">⚡ السرعة</button>
+        <button class="tab-btn" onclick="switchTab(3)">🔢 الرياضيات</button>
+        <button class="tab-btn" onclick="switchTab(4)">🎲 التخمين</button>
+    </div>
+
+    <!-- اللعبة 1: الذاكرة -->
+    <div id="game1" class="game-container">
+        <div class="game-info">المحاولات: <span id="memory-moves">0</span> | الأزواج: <span id="memory-pairs">0</span> / 8</div>
+        <div class="memory-grid" id="memory-grid"></div>
+        <button class="restart-btn" onclick="initMemoryGame()">🔄 إعادة اللعب</button>
+    </div>
+
+    <!-- اللعبة 2: السرعة -->
+    <div id="game2" class="game-container hidden">
+        <div class="reaction-area waiting" id="reaction-area" onclick="handleReactionClick()">
+            <div class="reaction-text" id="reaction-text">اضغطي للبدء!</div>
+        </div>
+    </div>
+
+    <!-- اللعبة 3: الرياضيات -->
+    <div id="game3" class="game-container hidden">
+        <div class="math-container">
+            <div class="math-question" id="math-question">5 + 3 = ?</div>
+            <div class="math-options" id="math-options"></div>
+            <div class="math-score">النقاط: <span id="math-score">0</span></div>
+        </div>
+    </div>
+
+    <!-- اللعبة 4: التخمين -->
+    <div id="game4" class="game-container hidden">
+        <div class="guess-container">
+            <p style="font-size: 1.2rem; font-weight: bold; color: var(--melody-text); margin-bottom: 10px;">خمني الرقم بين 1 و 100</p>
+            <div class="guess-input">
+                <input type="number" id="guess-input" placeholder="؟" min="1" max="100">
+                <button onclick="checkGuess()">جرب</button>
+            </div>
+            <p class="guess-message" id="guess-message">عندج 7 محاولات!</p>
+            <button class="restart-btn" onclick="initGuessGame()">🔄 إعادة اللعب</button>
+        </div>
+    </div>
+</div>
+
+<script>
+// =========================================
+// إدارة التبويبات
+// =========================================
+function switchTab(tabNum) {
+    document.querySelectorAll('.tab-btn').forEach((btn, index) => {
+        btn.classList.toggle('active', index === tabNum - 1);
+    });
+    for (let i = 1; i <= 4; i++) {
+        document.getElementById(`game${i}`).classList.toggle('hidden', i !== tabNum);
+    }
+    if (tabNum === 1) initMemoryGame();
+    if (tabNum === 3) initMathGame();
+    if (tabNum === 4) initGuessGame();
+}
+
+// =========================================
+// اللعبة 1: الذاكرة
+// =========================================
+let memoryCards = [];
+let flippedCards = [];
+let matchedPairs = 0;
+let moves = 0;
+let lockBoard = false;
+
+const icons = ['🎀', '🌸', '💖', '🌟', '🍓', '🐰', '🎂', '🧸'];
+
+function initMemoryGame() {
+    const grid = document.getElementById('memory-grid');
+    grid.innerHTML = '';
+    memoryCards = [...icons, ...icons].sort(() => Math.random() - 0.5);
+    flippedCards = [];
+    matchedPairs = 0;
+    moves = 0;
+    lockBoard = false;
+    document.getElementById('memory-moves').innerText = moves;
+    document.getElementById('memory-pairs').innerText = matchedPairs;
+
+    memoryCards.forEach((icon, index) => {
+        const card = document.createElement('div');
+        card.className = 'memory-card';
+        card.dataset.icon = icon;
+        card.dataset.index = index;
+        card.innerHTML = `<span class="front">❓</span><span class="back">${icon}</span>`;
+        card.onclick = () => flipCard(card);
+        grid.appendChild(card);
+    });
+}
+
+function flipCard(card) {
+    if (lockBoard || card.classList.contains('flipped') || card.classList.contains('matched')) return;
+    
+    card.classList.add('flipped');
+    flippedCards.push(card);
+
+    if (flippedCards.length === 2) {
+        moves++;
+        document.getElementById('memory-moves').innerText = moves;
+        lockBoard = true;
+        checkMatch();
+    }
+}
+
+function checkMatch() {
+    const [card1, card2] = flippedCards;
+    if (card1.dataset.icon === card2.dataset.icon) {
+        card1.classList.add('matched');
+        card2.classList.add('matched');
+        matchedPairs++;
+        document.getElementById('memory-pairs').innerText = matchedPairs;
+        flippedCards = [];
+        lockBoard = false;
+        confetti({ particleCount: 30, spread: 50, origin: { y: 0.6 } });
+        
+        if (matchedPairs === 8) {
+            setTimeout(() => {
+                document.getElementById('modal-title').innerText = '🎉 مبروك! 🎉';
+                document.getElementById('modal-text').innerText = `خلصتي اللعبة بـ ${moves} محاولة! أنتِ ذكية جداً يا حوراء! 🧠💖`;
+                document.getElementById('secret-modal').style.display = 'flex';
+                confetti({ particleCount: 200, spread: 120, origin: { y: 0.6 } });
+            }, 500);
+        }
+    } else {
+        setTimeout(() => {
+            card1.classList.remove('flipped');
+            card2.classList.remove('flipped');
+            flippedCards = [];
+            lockBoard = false;
+        }, 1000);
+    }
+}
+
+// =========================================
+// اللعبة 2: السرعة
+// =========================================
+let reactionState = 'waiting'; // waiting, ready, go
+let reactionStartTime = 0;
+let reactionTimeout;
+
+function handleReactionClick() {
+    const area = document.getElementById('reaction-area');
+    const text = document.getElementById('reaction-text');
+
+    if (reactionState === 'waiting') {
+        area.className = 'reaction-area ready';
+        text.innerText = 'استعدي...';
+        reactionState = 'ready';
+        
+        reactionTimeout = setTimeout(() => {
+            area.className = 'reaction-area go';
+            text.innerText = 'اضغطي الآن! ⚡';
+            reactionState = 'go';
+            reactionStartTime = Date.now();
+        }, Math.random() * 3000 + 1000);
+    } else if (reactionState === 'ready') {
+        clearTimeout(reactionTimeout);
+        area.className = 'reaction-area waiting';
+        text.innerText = 'ضغطتي بسرعة! حاولي مرة ثانية 😐';
+        reactionState = 'waiting';
+    } else if (reactionState === 'go') {
+        const reactionTime = Date.now() - reactionStartTime;
+        area.className = 'reaction-area waiting';
+        text.innerText = `وقتج: ${reactionTime} مللي ثانية! ⚡`;
+        reactionState = 'waiting';
+        confetti({ particleCount: 50, spread: 60, origin: { y: 0.6 } });
+        
+        if (reactionTime < 300) {
+            setTimeout(() => {
+                document.getElementById('modal-title').innerText = '⚡ سريعة جداً! ⚡';
+                document.getElementById('modal-text').innerText = `وقتج ${reactionTime} مللي ثانية! أنتِ أسرع من البرق يا حوراء! ⚡🎀`;
+                document.getElementById('secret-modal').style.display = 'flex';
+            }, 500);
+        }
+    }
+}
+
+// =========================================
+// اللعبة 3: الرياضيات
+// =========================================
+let mathScore = 0;
+let currentMathAnswer = 0;
+
+function initMathGame() {
+    mathScore = 0;
+    document.getElementById('math-score').innerText = mathScore;
+    generateMathQuestion();
+}
+
+function generateMathQuestion() {
+    const num1 = Math.floor(Math.random() * 20) + 1;
+    const num2 = Math.floor(Math.random() * 20) + 1;
+    const operation = Math.random() > 0.5 ? '+' : '-';
+    
+    if (operation === '+') {
+        currentMathAnswer = num1 + num2;
+        document.getElementById('math-question').innerText = `${num1} + ${num2} = ?`;
+    } else {
+        if (num1 < num2) return generateMathQuestion();
+        currentMathAnswer = num1 - num2;
+        document.getElementById('math-question').innerText = `${num1} - ${num2} = ?`;
+    }
+
+    // توليد الخيارات
+    const options = [currentMathAnswer];
+    while (options.length < 4) {
+        const wrong = currentMathAnswer + Math.floor(Math.random() * 10) - 5;
+        if (wrong !== currentMathAnswer && !options.includes(wrong) && wrong >= 0) {
+            options.push(wrong);
+        }
+    }
+    options.sort(() => Math.random() - 0.5);
+
+    const optionsContainer = document.getElementById('math-options');
+    optionsContainer.innerHTML = '';
+    options.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.className = 'math-option-btn';
+        btn.innerText = opt;
+        btn.onclick = () => checkMathAnswer(opt);
+        optionsContainer.appendChild(btn);
+    });
+}
+
+function checkMathAnswer(answer) {
+    if (answer === currentMathAnswer) {
+        mathScore += 10;
+        document.getElementById('math-score').innerText = mathScore;
+        confetti({ particleCount: 20, spread: 40, origin: { y: 0.6 } });
+        
+        if (mathScore >= 100) {
+            document.getElementById('modal-title').innerText = '🔢 عبقرية رياضيات! 🔢';
+            document.getElementById('modal-text').innerText = 'وصلتي لـ 100 نقطة! أنتِ شاطرة جداً بالرياضيات يا حوراء! 🧮💖';
+            document.getElementById('secret-modal').style.display = 'flex';
+            mathScore = 0;
+        }
+    } else {
+        mathScore = Math.max(0, mathScore - 5);
+        document.getElementById('math-score').innerText = mathScore;
+    }
+    generateMathQuestion();
+}
+
+// =========================================
+// اللعبة 4: التخمين
+// =========================================
+let secretNumber = 0;
+let guessAttempts = 0;
+const maxAttempts = 7;
+
+function initGuessGame() {
+    secretNumber = Math.floor(Math.random() * 100) + 1;
+    guessAttempts = 0;
+    document.getElementById('guess-message').innerText = 'عندج 7 محاولات!';
+    document.getElementById('guess-input').value = '';
+}
+
+function checkGuess() {
+    const guess = parseInt(document.getElementById('guess-input').value);
+    const msg = document.getElementById('guess-message');
+    
+    if (isNaN(guess) || guess < 1 || guess > 100) {
+        msg.innerText = 'اكتبي رقم بين 1 و 100! 😅';
+        return;
+    }
+
+    guessAttempts++;
+    const remaining = maxAttempts - guessAttempts;
+
+    if (guess === secretNumber) {
+        msg.innerText = `🎉 مبروك! الرقم كان ${secretNumber}! خمنتيه بـ ${guessAttempts} محاولات! 🎉`;
+        msg.style.color = '#008000';
+        confetti({ particleCount: 150, spread: 100, origin: { y: 0.6 } });
+        setTimeout(() => {
+            document.getElementById('modal-title').innerText = '🎲 مبروك! 🎲';
+            document.getElementById('modal-text').innerText = `خمنتي الرقم ${secretNumber} بـ ${guessAttempts} محاولات! أنتِ محظوظة وذكية يا حوراء! 🍀💖`;
+            document.getElementById('secret-modal').style.display = 'flex';
+        }, 500);
+        document.getElementById('guess-input').disabled = true;
+    } else if (remaining === 0) {
+        msg.innerText = `😢 خلصت المحاولات! الرقم كان ${secretNumber}.`;
+        msg.style.color = '#ff3333';
+        document.getElementById('guess-input').disabled = true;
+    } else {
+        if (guess < secretNumber) {
+            msg.innerText = `الرقم أكبر من ${guess} ⬆️ (باقي ${remaining} محاولات)`;
+        } else {
+            msg.innerText = `الرقم أصغر من ${guess} ⬇️ (باقي ${remaining} محاولات)`;
+        }
+        msg.style.color = 'var(--melody-dark-pink)';
+    }
+    document.getElementById('guess-input').value = '';
+}
+
+// =========================================
+// إغلاق النافذة
+// =========================================
+function closeModal() {
+    document.getElementById('secret-modal').style.display = 'none';
+}
+
+window.addEventListener('click', (e) => {
+    const modal = document.getElementById('secret-modal');
+    if (e.target === modal) {
+        closeModal();
+    }
+});
+
+// بدء التوليد
+window.onload = () => {
+    initMemoryGame();
+};
+</script>
+</body>
+</html>

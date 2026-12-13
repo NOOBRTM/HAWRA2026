@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+<style>
+:root { 
+    --melody-pink: #FFB6C1; 
+    --melody-dark-pink: #FF69B4; 
+    --melody-light-pink: #FFF0F5; 
+    --melody-text: #5C3A4D; 
+    --melody-gold: #FFD700;
+    --melody-purple: #DDA0DD;
+    --font-main: 'Cairo', sans-serif; 
+    --shadow-cute: 0 10px 25px rgba(255, 105, 180, 0.3);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
+body, html { width: 100%; height: 100%; overflow-y: auto; overflow-x: hidden; font-family: var(--font-main); background: transparent; color: var(--melody-text); scroll-behavior: smooth; }
+
+::-webkit-scrollbar { width: 10px; }
+::-webkit-scrollbar-track { background: #FFF0F5; }
+::-webkit-scrollbar-thumb { background: var(--melody-pink); border-radius: 10px; }
+::-webkit-scrollbar-thumb:hover { background: var(--melody-dark-pink); }
+
+.scroll-wrapper { width: 100%; min-height: 100%; display: flex; flex-direction: column; align-items: center; padding: 20px; padding-bottom: 80px; position: relative; z-index: 10; }
+
+/* العنوان */
+.header-title { text-align: center; margin-top: 10px; margin-bottom: 20px; z-index: 10; animation: bounceIn 0.8s; }
+@keyframes bounceIn { 0% { transform: scale(0.5); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+.header-title h1 { font-size: 2.2rem; color: var(--melody-dark-pink); text-shadow: 2px 2px 0px #fff, 0 0 20px rgba(255,105,180,0.5); background: rgba(255, 255, 255, 0.9); display: inline-block; padding: 10px 40px; border-radius: 30px; border: 3px dashed var(--melody-pink); animation: floatSoft 4s ease-in-out infinite; }
+@keyframes floatSoft { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+.header-title p { font-size: 1.1rem; color: var(--melody-text); margin-top: 15px; font-weight: bold; background: rgba(255,255,255,0.8); padding: 5px 15px; border-radius: 10px; display: inline-block;}
+
+/* شريط التنقل */
+.tabs-container { display: flex; gap: 10px; margin-bottom: 30px; background: rgba(255,255,255,0.9); padding: 10px; border-radius: 25px; border: 3px solid var(--melody-pink); z-index: 100; flex-wrap: wrap; justify-content: center; box-shadow: var(--shadow-cute); }
+.tab-btn { background: #fff; border: 2px solid var(--melody-pink); color: var(--melody-text); padding: 10px 20px; border-radius: 20px; font-weight: 900; font-family: var(--font-main); cursor: pointer; transition: 0.3s; font-size: 0.9rem; }
+.tab-btn.active { background: var(--melody-dark-pink); color: #fff; transform: scale(1.05); box-shadow: 0 5px 15px rgba(255,105,180,0.5); }
+.tab-btn:hover { transform: scale(1.05); }
+
+/* الحاويات */
+.game-container { width: 100%; max-width: 900px; display: flex; flex-direction: column; align-items: center; margin-bottom: 40px; min-height: 400px; }
+.hidden { display: none !important; }
+
+/* =========================================
+   اللعبة 1: البيانو
+   ========================================= */
+.piano-container { display: flex; justify-content: center; width: 100%; max-width: 600px; margin-bottom: 20px; position: relative; }
+.piano-key { 
+    flex: 1; height: 200px; background: #fff; border: 2px solid #ccc; border-radius: 0 0 10px 10px; 
+    display: flex; flex-direction: column; justify-content: flex-end; align-items: center; padding-bottom: 10px;
+    font-weight: bold; color: #888; cursor: pointer; transition: 0.1s; box-shadow: 0 5px 10px rgba(0,0,0,0.1); font-size: 0.8rem;
+}
+.piano-key:hover { background: #FFF0F5; }
+.piano-key.active { background: var(--melody-pink); color: #fff; border-color: var(--melody-dark-pink); transform: scaleY(0.95); }
+.piano-key.black { background: #333; color: #fff; height: 120px; position: absolute; width: 8%; z-index: 2; border-radius: 0 0 5px 5px; }
+.piano-key.black:hover { background: #555; }
+.piano-key.black.active { background: var(--melody-dark-pink); }
+.piano-notes { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-top: 20px; }
+.note-btn { background: var(--melody-pink); color: #fff; border: none; padding: 10px 20px; border-radius: 15px; font-weight: bold; cursor: pointer; font-family: var(--font-main); transition: 0.3s; }
+.note-btn:hover { background: var(--melody-dark-pink); transform: scale(1.1); }
+
+/* =========================================
+   اللعبة 2: الأغاني
+   ========================================= */
+.songs-container { display: flex; flex-direction: column; gap: 15px; width: 100%; max-width: 500px; }
+.song-card { background: #fff; border: 3px solid var(--melody-pink); border-radius: 20px; padding: 20px; display: flex; justify-content: space-between; align-items: center; box-shadow: var(--shadow-cute); cursor: pointer; transition: 0.3s; }
+.song-card:hover { transform: translateY(-5px); border-color: var(--melody-dark-pink); }
+.song-card h3 { color: var(--melody-dark-pink); font-size: 1.2rem; }
+.song-card p { color: #888; font-size: 0.9rem; }
+.play-icon { font-size: 2rem; color: var(--melody-dark-pink); }
+.song-card.playing { border-color: #00FF7F; background: #E0FFE0; }
+
+/* =========================================
+   اللعبة 3: المؤثر الصوتي (Visualizer)
+   ========================================= */
+.visualizer-container { width: 100%; max-width: 600px; height: 300px; display: flex; justify-content: center; align-items: flex-end; gap: 5px; padding: 20px; background: rgba(255,255,255,0.5); border-radius: 20px; border: 3px solid var(--melody-pink); overflow: hidden; }
+.bar { width: 20px; background: linear-gradient(to top, var(--melody-pink), var(--melody-dark-pink)); border-radius: 10px 10px 0 0; transition: height 0.1s; }
+
+/* =========================================
+   اللعبة 4: لوحة المؤثرات
+   ========================================= */
+.soundboard-container { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 15px; width: 100%; max-width: 600px; }
+.sound-btn { background: #fff; border: 3px solid var(--melody-pink); border-radius: 20px; padding: 20px; display: flex; flex-direction: column; align-items: center; gap: 10px; cursor: pointer; transition: 0.3s; box-shadow: var(--shadow-cute); }
+.sound-btn:hover { transform: scale(1.05); border-color: var(--melody-dark-pink); background: #FFF0F5; }
+.sound-btn span { font-size: 2.5rem; }
+.sound-btn h4 { color: var(--melody-dark-pink); font-size: 1rem; }
+
+/* النافذة المنبثقة */
+.modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(255, 240, 245, 0.95); backdrop-filter: blur(5px); z-index: 2000; display: none; justify-content: center; align-items: center; padding: 20px; }
+.modal-content { background: #fff; border: 4px solid var(--melody-dark-pink); border-radius: 25px; padding: 30px; max-width: 500px; width: 100%; text-align: center; position: relative; box-shadow: 0 15px 35px rgba(255,105,180,0.3); animation: popIn 0.4s; }
+@keyframes popIn { 0% { transform: scale(0.8); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+.modal-content h3 { color: var(--melody-dark-pink); margin-bottom: 15px; font-size: 1.5rem; }
+.modal-content p { font-size: 1.2rem; line-height: 1.8; color: var(--melody-text); margin-bottom: 20px; font-weight: bold; }
+.close-modal { position: absolute; top: 10px; left: 10px; background: var(--melody-pink); border: none; color: #fff; width: 35px; height: 35px; border-radius: 50%; cursor: pointer; font-weight: bold; font-size: 1.2rem; }
+
+@media (max-width: 768px) {
+    .header-title h1 { font-size: 1.6rem; }
+    .piano-key { height: 120px; }
+    .piano-key.black { height: 80px; }
+    .bar { width: 10px; }
+}
+</style>
+</head>
+<body>
+
+<div class="scroll-wrapper">
+    <div class="header-title">
+        <h1>🎵 غرفة الأغاني 🎵</h1>
+        <p>عزفي، شغلي، واستمعي!</p>
+    </div>
+
+    <div class="tabs-container">
+        <button class="tab-btn active" onclick="switchTab(1)">🎹 البيانو</button>
+        <button class="tab-btn" onclick="switchTab(2)">🎶 الأغاني</button>
+        <button class="tab-btn" onclick="switchTab(3)">📊 المؤثر</button>
+        <button class="tab-btn" onclick="switchTab(4)">🔊 لوحة الأصوات</button>
+    </div>
+
+    <!-- اللعبة 1: البيانو -->
+    <div id="game1" class="game-container">
+        <div class="piano-container" id="piano-container">
+            <!-- سيتم توليد المفاتيح بالجافاسكريبت -->
+        </div>
+        <div class="piano-notes">
+            <button class="note-btn" onclick="playHappyBirthday()">🎂 اعزفي Happy Birthday</button>
+        </div>
+    </div>
+
+    <!-- اللعبة 2: الأغاني -->
+    <div id="game2" class="game-container hidden">
+        <div class="songs-container" id="songs-container"></div>
+    </div>
+
+    <!-- اللعبة 3: المؤثر -->
+    <div id="game3" class="game-container hidden">
+        <div class="visualizer-container" id="visualizer"></div>
+        <p style="margin-top: 15px; color: #888;">شغلي أغنية من تبويب "الأغاني" عشان يتحرك المؤثر</p>
+    </div>
+
+    <!-- اللعبة 4: لوحة الأصوات -->
+    <div id="game4" class="game-container hidden">
+        <div class="soundboard-container">
+            <div class="sound-btn" onclick="playSound('clap')"><span>👏</span><h4>تصفيق</h4></div>
+            <div class="sound-btn" onclick="playSound('airhorn')"><span>📯</span><h4>بوق</h4></div>
+            <div class="sound-btn" onclick="playSound('drum')"><span>🥁</span><h4>طبول</h4></div>
+            <div class="sound-btn" onclick="playSound('laugh')"><span>😂</span><h4>ضحك</h4></div>
+            <div class="sound-btn" onclick="playSound('pop')"><span>🎈</span><h4>فرقعة</h4></div>
+            <div class="sound-btn" onclick="playSound('cheer')"><span>🎉</span><h4>هتاف</h4></div>
+        </div>
+    </div>
+</div>
+
+<script>
+// =========================================
+// إدارة التبويبات
+// =========================================
+function switchTab(tabNum) {
+    document.querySelectorAll('.tab-btn').forEach((btn, index) => {
+        btn.classList.toggle('active', index === tabNum - 1);
+    });
+    for (let i = 1; i <= 4; i++) {
+        document.getElementById(`game${i}`).classList.toggle('hidden', i !== tabNum);
+    }
+    if (tabNum === 3) initVisualizer();
+}
+
+// =========================================
+// محرك الصوت (Web Audio API)
+// =========================================
+let audioCtx = null;
+function getAudioContext() {
+    if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    return audioCtx;
+}
+
+function playTone(frequency, duration = 0.3, type = 'sine') {
+    const ctx = getAudioContext();
+    const oscillator = ctx.createOscillator();
+    const gainNode = ctx.createGain();
+    oscillator.type = type;
+    oscillator.frequency.value = frequency;
+    oscillator.connect(gainNode);
+    gainNode.connect(ctx.destination);
+    gainNode.gain.setValueAtTime(0.5, ctx.currentTime);
+    gainNode.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+    oscillator.start(ctx.currentTime);
+    oscillator.stop(ctx.currentTime + duration);
+}
+
+// =========================================
+// اللعبة 1: البيانو
+// =========================================
+const whiteKeys = [
+    { note: 'C4', freq: 261.63 }, { note: 'D4', freq: 293.66 }, { note: 'E4', freq: 329.63 },
+    { note: 'F4', freq: 349.23 }, { note: 'G4', freq: 392.00 }, { note: 'A4', freq: 440.00 }, { note: 'B4', freq: 493.88 }
+];
+
+function initPiano() {
+    const container = document.getElementById('piano-container');
+    container.innerHTML = '';
+    whiteKeys.forEach(key => {
+        const div = document.createElement('div');
+        div.className = 'piano-key';
+        div.dataset.freq = key.freq;
+        div.innerText = key.note;
+        div.onclick = () => { playTone(key.freq); div.classList.add('active'); setTimeout(() => div.classList.remove('active'), 150); };
+        container.appendChild(div);
+    });
+}
+
+function playHappyBirthday() {
+    const notes = [
+        392.00, 392.00, 440.00, 392.00, 523.25, 493.88, // Happy Birthday to You
+        392.00, 392.00, 440.00, 392.00, 587.33, 523.25, // Happy Birthday to You
+        392.00, 392.00, 783.99, 659.25, 523.25, 493.88, 440.00, // Happy Birthday Dear...
+        698.46, 698.46, 659.25, 523.25, 587.33, 523.25 // Happy Birthday to You
+    ];
+    
+    const durations = [
+        300, 300, 300, 300, 300, 600,
+        300, 300, 300, 300, 300, 600,
+        300, 300, 300, 300, 300, 300, 600,
+        300, 300, 300, 300, 300, 600
+    ];
+
+    let totalDelay = 0;
+    notes.forEach((freq, index) => {
+        setTimeout(() => { playTone(freq, durations[index] / 1000); }, totalDelay);
+        totalDelay += durations[index];
+    });
+    
+    confetti({ particleCount: 100, spread: 80, origin: { y: 0.6 } });
+}
+
+// =========================================
+// اللعبة 2: الأغاني
+// =========================================
+const songs = [
+    { id: 'birthday', title: 'عيد ميلاد سعيد', desc: 'لحن احتفالي', playing: false },
+    { id: 'calm', title: 'لحن هادئ', desc: 'لحن موسيقي هادئ', playing: false },
+    { id: 'sad', title: 'لحن حزين', desc: 'لحن عاطفي', playing: false }
+];
+
+function initSongs() {
+    const container = document.getElementById('songs-container');
+    container.innerHTML = '';
+    songs.forEach(song => {
+        const card = document.createElement('div');
+        card.className = `song-card ${song.playing ? 'playing' : ''}`;
+        card.id = `song-${song.id}`;
+        card.onclick = () => playSong(song.id);
+        card.innerHTML = `
+            <div>
+                <h3>${song.title}</h3>
+                <p>${song.desc}</p>
+            </div>
+            <div class="play-icon">${song.playing ? '⏸️' : '▶️'}</div>
+        `;
+        container.appendChild(card);
+    });
+}
+
+let currentSongTimeout = null;
+
+function playSong(id) {
+    // إيقاف الأغنية الحالية
+    if (currentSongTimeout) {
+        clearTimeout(currentSongTimeout);
+    }
+    
+    // إعادة تعيين جميع الأغاني
+    songs.forEach(s => s.playing = false);
+    
+    const song = songs.find(s => s.id === id);
+    song.playing = true;
+    
+    // تحديث الواجهة
+    initSongs();
+    confetti({ particleCount: 50, spread: 60, origin: { y: 0.6 } });
+    
+    // تشغيل النغمة
+    if (id === 'birthday') {
+        playHappyBirthday();
+    } else if (id === 'calm') {
+        const calmNotes = [261.63, 329.63, 392.00, 523.25, 392.00, 329.63, 261.63];
+        let delay = 0;
+        calmNotes.forEach(freq => {
+            setTimeout(() => playTone(freq, 0.5, 'sine'), delay);
+            delay += 500;
+        });
+    } else if (id === 'sad') {
+        const sadNotes = [220.00, 246.94, 261.63, 293.66, 261.63, 246.94, 220.00];
+        let delay = 0;
+        sadNotes.forEach(freq => {
+            setTimeout(() => playTone(freq, 0.8, 'triangle'), delay);
+            delay += 800;
+        });
+    }
+    
+    // إعادة تعيين بعد 5 ثواني
+    setTimeout(() => { song.playing = false; initSongs(); }, 5000);
+}
+
+// =========================================
+// اللعبة 3: المؤثر (Visualizer)
+// =========================================
+let visualizerInterval;
+function initVisualizer() {
+    const container = document.getElementById('visualizer');
+    if (container.children.length > 0) return;
+    
+    for (let i = 0; i < 30; i++) {
+        const bar = document.createElement('div');
+        bar.className = 'bar';
+        bar.style.height = '10px';
+        container.appendChild(bar);
+    }
+    
+    if (visualizerInterval) clearInterval(visualizerInterval);
+    visualizerInterval = setInterval(() => {
+        const bars = container.querySelectorAll('.bar');
+        bars.forEach(bar => {
+            const randomHeight = Math.random() * 150 + 10;
+            bar.style.height = randomHeight + 'px';
+        });
+    }, 100);
+}
+
+// =========================================
+// اللعبة 4: لوحة المؤثرات
+// =========================================
+function playSound(type) {
+    const ctx = getAudioContext();
+    if (type === 'clap') {
+        // تصفيق
+        for (let i = 0; i < 5; i++) {
+            setTimeout(() => {
+                const bufferSize = ctx.sampleRate * 0.1;
+                const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+                const data = buffer.getChannelData(0);
+                for (let j = 0; j < bufferSize; j++) data[j] = Math.random() * 2 - 1;
+                const source = ctx.createBufferSource();
+                source.buffer = buffer;
+                const gain = ctx.createGain();
+                gain.gain.setValueAtTime(0.3, ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.1);
+                source.connect(gain);
+                gain.connect(ctx.destination);
+                source.start();
+            }, i * 100);
+        }
+    } else if (type === 'airhorn') {
+        playTone(440, 0.5, 'sawtooth');
+        setTimeout(() => playTone(660, 0.5, 'sawtooth'), 100);
+    } else if (type === 'drum') {
+        playTone(80, 0.2, 'square');
+        setTimeout(() => playTone(120, 0.2, 'square'), 150);
+    } else if (type === 'laugh') {
+        for (let i = 0; i < 6; i++) {
+            setTimeout(() => playTone(300 + Math.random() * 200, 0.1, 'sine'), i * 120);
+        }
+    } else if (type === 'pop') {
+        playTone(800, 0.1, 'sine');
+        setTimeout(() => playTone(1200, 0.1, 'sine'), 50);
+    } else if (type === 'cheer') {
+        for (let i = 0; i < 10; i++) {
+            setTimeout(() => playTone(400 + Math.random() * 400, 0.15, 'sine'), i * 80);
+        }
+    }
+    confetti({ particleCount: 30, spread: 40, origin: { y: 0.6 } });
+}
+
+// =========================================
+// إغلاق النافذة
+// =========================================
+function closeModal() {
+    document.getElementById('secret-modal').style.display = 'none';
+}
+
+window.addEventListener('click', (e) => {
+    const modal = document.getElementById('secret-modal');
+    if (e.target === modal) {
+        closeModal();
+    }
+});
+
+// بدء التوليد
+window.onload = () => {
+    initPiano();
+    initSongs();
+};
+</script>
+</body>
+</html>

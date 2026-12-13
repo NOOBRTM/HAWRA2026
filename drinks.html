@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+<style>
+:root { 
+    --melody-pink: #FFB6C1; 
+    --melody-dark-pink: #FF69B4; 
+    --melody-light-pink: #FFF0F5; 
+    --melody-text: #5C3A4D; 
+    --melody-gold: #FFD700; 
+    --melody-purple: #DDA0DD; 
+    --melody-blue: #87CEEB; 
+    --melody-green: #90EE90;
+    --font-main: 'Cairo', sans-serif; 
+    --shadow-cute: 0 10px 25px rgba(255, 105, 180, 0.3); 
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
+body, html { width: 100%; height: 100%; overflow-y: auto; overflow-x: hidden; font-family: var(--font-main); background: transparent; color: var(--melody-text); scroll-behavior: smooth; }
+
+::-webkit-scrollbar { width: 10px; }
+::-webkit-scrollbar-track { background: #FFF0F5; }
+::-webkit-scrollbar-thumb { background: var(--melody-pink); border-radius: 10px; }
+::-webkit-scrollbar-thumb:hover { background: var(--melody-dark-pink); }
+
+.scroll-wrapper { width: 100%; min-height: 100%; display: flex; flex-direction: column; align-items: center; padding: 20px; padding-bottom: 80px; position: relative; z-index: 10; }
+
+.header-title { text-align: center; margin-top: 10px; margin-bottom: 20px; z-index: 10; animation: bounceIn 0.8s; }
+@keyframes bounceIn { 0% { transform: scale(0.5); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+.header-title h1 { font-size: 2.2rem; color: var(--melody-dark-pink); text-shadow: 2px 2px 0px #fff, 0 0 20px rgba(255,105,180,0.5); background: rgba(255, 255, 255, 0.9); display: inline-block; padding: 10px 40px; border-radius: 30px; border: 3px dashed var(--melody-pink); animation: floatSoft 4s ease-in-out infinite; }
+@keyframes floatSoft { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+.header-title p { font-size: 1.1rem; color: var(--melody-text); margin-top: 15px; font-weight: bold; background: rgba(255,255,255,0.8); padding: 5px 15px; border-radius: 10px; display: inline-block;}
+
+.drinks-container { background: linear-gradient(135deg, #E0F7FA, #B2EBF2, #FFF0F5); border: 4px solid var(--melody-blue); border-radius: 25px; padding: 30px 20px; width: 100%; max-width: 1000px; box-shadow: var(--shadow-cute); display: flex; flex-direction: column; align-items: center; min-height: 600px; }
+
+.ingredients-panel { display: grid; grid-template-columns: repeat(auto-fit, minmax(80px, 1fr)); gap: 15px; width: 100%; max-width: 700px; margin-bottom: 20px; }
+.ingredient-btn { background: #fff; border: 3px solid var(--melody-blue); border-radius: 15px; padding: 15px; display: flex; flex-direction: column; align-items: center; gap: 5px; cursor: pointer; transition: 0.3s; box-shadow: 0 5px 10px rgba(0,0,0,0.05); }
+.ingredient-btn:hover { background: var(--melody-light-pink); transform: scale(1.05); }
+.ingredient-btn.selected { background: var(--melody-green); border-color: #228B22; }
+.ingredient-icon { font-size: 2rem; }
+.ingredient-btn span { font-size: 0.8rem; font-weight: bold; color: var(--melody-text); }
+
+.cup-area { width: 100%; max-width: 400px; margin-bottom: 20px; position: relative; display: flex; justify-content: center; }
+.cup-svg { width: 200px; height: 300px; filter: drop-shadow(0 10px 20px rgba(0,0,0,0.2)); }
+
+.action-btn { background: var(--melody-dark-pink); color: #fff; border: none; padding: 15px 40px; border-radius: 30px; font-weight: bold; cursor: pointer; font-family: var(--font-main); font-size: 1.2rem; transition: 0.3s; box-shadow: 0 5px 15px rgba(255,105,180,0.4); }
+.action-btn:hover { background: #FF1493; transform: scale(1.05); }
+.action-btn:disabled { background: #ccc; cursor: not-allowed; transform: none; }
+
+.drink-result { display: none; flex-direction: column; align-items: center; margin-top: 20px; }
+.drink-result h3 { color: var(--melody-dark-pink); margin-bottom: 10px; }
+.drink-result p { font-weight: bold; color: var(--melody-text); }
+
+@media (max-width: 768px) {
+    .header-title h1 { font-size: 1.6rem; }
+    .ingredients-panel { grid-template-columns: repeat(3, 1fr); }
+}
+</style>
+</head>
+<body>
+
+<div class="scroll-wrapper">
+    <div class="header-title">
+        <h1>🥤 غرفة الشراب 🥤</h1>
+        <p>اخلطي مشروبك السحري!</p>
+    </div>
+
+    <div class="drinks-container">
+        <div class="ingredients-panel" id="ingredients-panel"></div>
+
+        <div class="cup-area">
+            <svg class="cup-svg" viewBox="0 0 200 300">
+                <defs>
+                    <clipPath id="cupClip">
+                        <path d="M 40 50 L 160 50 L 150 280 L 50 280 Z" />
+                    </clipPath>
+                </defs>
+                <path d="M 40 50 L 160 50 L 150 280 L 50 280 Z" fill="#FFF" stroke="#87CEEB" stroke-width="4" opacity="0.3" />
+                <g clip-path="url(#cupClip)" id="cup-contents"></g>
+                <path d="M 40 50 L 160 50 L 150 280 L 50 280 Z" fill="none" stroke="#87CEEB" stroke-width="4" />
+                <rect x="30" y="40" width="140" height="15" rx="5" fill="#87CEEB" />
+                <rect x="90" y="10" width="8" height="100" fill="#FF69B4" transform="rotate(15 94 60)" />
+            </svg>
+        </div>
+
+        <button class="action-btn" id="mix-btn" onclick="mixDrink()" disabled>🥤 اخلطي!</button>
+        <div class="drink-result" id="drink-result">
+            <h3 id="result-title"></h3>
+            <p id="result-desc"></p>
+        </div>
+    </div>
+</div>
+
+<script>
+const ingredients = [
+    { id: 'orange', name: 'برتقال', icon: '🍊', color: '#FFA500' },
+    { id: 'apple', name: 'تفاح', icon: '🍎', color: '#FF0000' },
+    { id: 'banana', name: 'موز', icon: '🍌', color: '#FFD700' },
+    { id: 'strawberry', name: 'فراولة', icon: '🍓', color: '#FF69B4' },
+    { id: 'lemon', name: 'ليمون', icon: '🍋', color: '#FFFF00' },
+    { id: 'grape', name: 'عنب', icon: '🍇', color: '#8A2BE2' },
+    { id: 'milk', name: 'حليب', icon: '🥛', color: '#FFFACD' },
+    { id: 'ice', name: 'ثلج', icon: '🧊', color: '#E0FFFF' },
+    { id: 'sugar', name: 'سكر', icon: '🍬', color: '#FFFFFF' }
+];
+
+let selectedIngredients = [];
+
+function renderIngredients() {
+    const panel = document.getElementById('ingredients-panel');
+    panel.innerHTML = '';
+    ingredients.forEach(ing => {
+        const btn = document.createElement('div');
+        btn.className = 'ingredient-btn';
+        btn.onclick = () => toggleIngredient(btn, ing);
+        btn.innerHTML = `<div class="ingredient-icon">${ing.icon}</div><span>${ing.name}</span>`;
+        panel.appendChild(btn);
+    });
+}
+
+function toggleIngredient(btn, ing) {
+    if (btn.classList.contains('selected')) {
+        btn.classList.remove('selected');
+        selectedIngredients = selectedIngredients.filter(i => i.id !== ing.id);
+    } else {
+        btn.classList.add('selected');
+        selectedIngredients.push(ing);
+    }
+    
+    updateCup();
+    document.getElementById('mix-btn').disabled = selectedIngredients.length < 2;
+}
+
+function updateCup() {
+    const contents = document.getElementById('cup-contents');
+    contents.innerHTML = '';
+    
+    // ترتيب المكونات حسب اللون
+    let yOffset = 280;
+    selectedIngredients.forEach((ing, index) => {
+        const height = 250 / Math.max(selectedIngredients.length, 1);
+        yOffset -= height;
+        const rect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+        rect.setAttribute('x', '40');
+        rect.setAttribute('y', yOffset.toString());
+        rect.setAttribute('width', '120');
+        rect.setAttribute('height', height.toString());
+        rect.setAttribute('fill', ing.color);
+        rect.setAttribute('opacity', '0.8');
+        contents.appendChild(rect);
+    });
+}
+
+function mixDrink() {
+    document.getElementById('mix-btn').disabled = true;
+    
+    // تأثير الخلط
+    const cup = document.querySelector('.cup-svg');
+    cup.style.animation = 'shake 0.5s infinite';
+    
+    setTimeout(() => {
+        cup.style.animation = '';
+        
+        // تحديد اسم المشروب
+        const names = selectedIngredients.map(i => i.name).join(' + ');
+        document.getElementById('result-title').innerText = `🥤 مشروب ${names}`;
+        
+        // وصف عشوائي
+        const descs = [
+            'مشروب منعش ولذيذ!',
+            'طعمه رهيب، جربيه!',
+            'مشروب سحري يريح القلب!',
+            'أحلى مشروب في الدنيا!'
+        ];
+        document.getElementById('result-desc').innerText = descs[Math.floor(Math.random() * descs.length)];
+        
+        document.getElementById('drink-result').style.display = 'flex';
+        
+        confetti({ particleCount: 200, spread: 120, origin: { y: 0.6 }, colors: ['#FFA500', '#FF69B4', '#FFD700', '#87CEEB'] });
+    }, 1500);
+}
+
+// إضافة تأثير الاهتزاز
+const style = document.createElement('style');
+style.innerHTML = `
+@keyframes shake {
+    0% { transform: translate(1px, 1px) rotate(0deg); }
+    10% { transform: translate(-1px, -2px) rotate(-1deg); }
+    20% { transform: translate(-3px, 0px) rotate(1deg); }
+    30% { transform: translate(3px, 2px) rotate(0deg); }
+    40% { transform: translate(1px, -1px) rotate(1deg); }
+    50% { transform: translate(-1px, 2px) rotate(-1deg); }
+    60% { transform: translate(-3px, 1px) rotate(0deg); }
+    70% { transform: translate(3px, 1px) rotate(-1deg); }
+    80% { transform: translate(-1px, -1px) rotate(1deg); }
+    90% { transform: translate(1px, 2px) rotate(0deg); }
+    100% { transform: translate(1px, -2px) rotate(-1deg); }
+}
+`;
+document.head.appendChild(style);
+
+window.onload = () => {
+    renderIngredients();
+};
+</script>
+</body>
+</html>

@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+<style>
+:root { 
+    --melody-pink: #FFB6C1; 
+    --melody-dark-pink: #FF69B4; 
+    --melody-light-pink: #FFF0F5; 
+    --melody-text: #5C3A4D; 
+    --melody-gold: #FFD700; 
+    --melody-purple: #DDA0DD; 
+    --melody-blue: #87CEEB; 
+    --melody-green: #90EE90;
+    --melody-red: #FF6B6B;
+    --melody-orange: #FFA500;
+    --font-main: 'Cairo', sans-serif; 
+    --shadow-cute: 0 10px 25px rgba(255, 105, 180, 0.3); 
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
+body, html { width: 100%; height: 100%; overflow-y: auto; overflow-x: hidden; font-family: var(--font-main); background: transparent; color: var(--melody-text); scroll-behavior: smooth; }
+
+::-webkit-scrollbar { width: 10px; }
+::-webkit-scrollbar-track { background: #FFF0F5; }
+::-webkit-scrollbar-thumb { background: var(--melody-pink); border-radius: 10px; }
+::-webkit-scrollbar-thumb:hover { background: var(--melody-dark-pink); }
+
+.scroll-wrapper { width: 100%; min-height: 100%; display: flex; flex-direction: column; align-items: center; padding: 20px; padding-bottom: 80px; position: relative; z-index: 10; }
+
+.header-title { text-align: center; margin-top: 10px; margin-bottom: 20px; z-index: 10; animation: bounceIn 0.8s; }
+@keyframes bounceIn { 0% { transform: scale(0.5); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+.header-title h1 { font-size: 2.2rem; color: var(--melody-dark-pink); text-shadow: 2px 2px 0px #fff, 0 0 20px rgba(255,105,180,0.5); background: rgba(255, 255, 255, 0.9); display: inline-block; padding: 10px 40px; border-radius: 30px; border: 3px dashed var(--melody-pink); animation: floatSoft 4s ease-in-out infinite; }
+@keyframes floatSoft { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+.header-title p { font-size: 1.1rem; color: var(--melody-text); margin-top: 15px; font-weight: bold; background: rgba(255,255,255,0.8); padding: 5px 15px; border-radius: 10px; display: inline-block;}
+
+.tabs-container { display: flex; gap: 10px; margin-bottom: 30px; background: rgba(255,255,255,0.9); padding: 10px; border-radius: 25px; border: 3px solid var(--melody-pink); z-index: 100; flex-wrap: wrap; justify-content: center; box-shadow: var(--shadow-cute); }
+.tab-btn { background: #fff; border: 2px solid var(--melody-pink); color: var(--melody-text); padding: 10px 20px; border-radius: 20px; font-weight: 900; font-family: var(--font-main); cursor: pointer; transition: 0.3s; font-size: 0.9rem; }
+.tab-btn.active { background: var(--melody-dark-pink); color: #fff; transform: scale(1.05); box-shadow: 0 5px 15px rgba(255,105,180,0.5); }
+.tab-btn:hover { transform: scale(1.05); }
+
+.game-container { width: 100%; max-width: 1000px; display: flex; flex-direction: column; align-items: center; margin-bottom: 40px; min-height: 400px; }
+.hidden { display: none !important; }
+
+.kitchen-container { background: linear-gradient(135deg, #FFF0F5, #FFB6C1); border: 4px solid var(--melody-dark-pink); border-radius: 25px; padding: 30px 20px; width: 100%; box-shadow: var(--shadow-cute); display: flex; flex-direction: column; align-items: center; min-height: 600px; }
+
+.recipe-selection { display: flex; gap: 20px; flex-wrap: wrap; justify-content: center; margin-bottom: 30px; }
+.recipe-card { background: #fff; border: 3px solid var(--melody-pink); border-radius: 20px; padding: 20px; text-align: center; cursor: pointer; transition: 0.3s; box-shadow: var(--shadow-cute); width: 150px; }
+.recipe-card:hover { transform: translateY(-10px) scale(1.05); border-color: var(--melody-dark-pink); box-shadow: 0 15px 30px rgba(255,105,180,0.4); }
+.recipe-card.active { border-color: var(--melody-dark-pink); background: var(--melody-light-pink); }
+.recipe-icon { font-size: 3rem; margin-bottom: 10px; }
+.recipe-card h4 { color: var(--melody-dark-pink); font-size: 1rem; }
+
+.cooking-area { display: flex; flex-direction: column; align-items: center; width: 100%; max-width: 700px; }
+.ingredients-panel { display: grid; grid-template-columns: repeat(auto-fit, minmax(80px, 1fr)); gap: 15px; width: 100%; margin-bottom: 20px; }
+.ingredient-btn { background: #fff; border: 3px solid var(--melody-pink); border-radius: 15px; padding: 15px; display: flex; flex-direction: column; align-items: center; gap: 5px; cursor: pointer; transition: 0.3s; box-shadow: 0 5px 10px rgba(0,0,0,0.05); }
+.ingredient-btn:hover { background: var(--melody-light-pink); transform: scale(1.05); }
+.ingredient-btn.selected { background: var(--melody-green); border-color: #228B22; }
+.ingredient-icon { font-size: 2rem; }
+.ingredient-btn span { font-size: 0.8rem; font-weight: bold; color: var(--melody-text); }
+
+.bowl-area { width: 100%; max-width: 400px; margin-bottom: 20px; position: relative; }
+.bowl-svg { width: 100%; height: 200px; }
+
+.action-btn { background: var(--melody-dark-pink); color: #fff; border: none; padding: 15px 40px; border-radius: 30px; font-weight: bold; cursor: pointer; font-family: var(--font-main); font-size: 1.2rem; transition: 0.3s; box-shadow: 0 5px 15px rgba(255,105,180,0.4); }
+.action-btn:hover { background: #FF1493; transform: scale(1.05); }
+.action-btn:disabled { background: #ccc; cursor: not-allowed; transform: none; }
+
+.cooking-status { font-size: 1.2rem; font-weight: bold; color: var(--melody-dark-pink); margin-top: 20px; min-height: 50px; text-align: center; }
+
+.result-dish { display: none; flex-direction: column; align-items: center; width: 100%; max-width: 400px; margin-top: 20px; }
+.dish-svg { width: 100%; height: 250px; }
+.dish-title { font-size: 1.5rem; font-weight: bold; color: var(--melody-dark-pink); margin-top: 10px; }
+
+@media (max-width: 768px) {
+    .header-title h1 { font-size: 1.6rem; }
+    .recipe-selection { flex-direction: column; }
+    .recipe-card { width: 100%; }
+}
+</style>
+</head>
+<body>
+
+<div class="scroll-wrapper">
+    <div class="header-title">
+        <h1>🍳 غرفة الطعام 🍳</h1>
+        <p>مطبخ حوراء: اختاري وصفة واطبخيها!</p>
+    </div>
+
+    <div class="kitchen-container">
+        <div class="recipe-selection" id="recipe-selection">
+            <div class="recipe-card active" onclick="selectRecipe('cake')"><div class="recipe-icon">🎂</div><h4>كيكة</h4></div>
+            <div class="recipe-card" onclick="selectRecipe('pizza')"><div class="recipe-icon">🍕</div><h4>بيتزا</h4></div>
+            <div class="recipe-card" onclick="selectRecipe('juice')"><div class="recipe-icon">🧃</div><h4>عصير</h4></div>
+        </div>
+
+        <div class="cooking-area">
+            <div class="ingredients-panel" id="ingredients-panel"></div>
+            <div class="bowl-area">
+                <svg class="bowl-svg" viewBox="0 0 400 200">
+                    <ellipse cx="200" cy="150" rx="150" ry="40" fill="#FFF" stroke="#FF69B4" stroke-width="4" />
+                    <path d="M 50 150 Q 50 200 200 200 Q 350 200 350 150 Z" fill="#FFF0F5" stroke="#FF69B4" stroke-width="4" />
+                    <g id="bowl-contents"></g>
+                </svg>
+            </div>
+            <button class="action-btn" id="cook-btn" onclick="cookDish()" disabled>👩‍🍳 اطبخي!</button>
+            <div class="cooking-status" id="cooking-status">اختاري المكونات أولاً</div>
+
+            <div class="result-dish" id="result-dish">
+                <svg class="dish-svg" id="dish-svg" viewBox="0 0 400 250"></svg>
+                <div class="dish-title" id="dish-title"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+let currentRecipe = 'cake';
+let selectedIngredients = [];
+
+const recipes = {
+    cake: {
+        name: 'كيكة',
+        ingredients: ['طحين', 'بيض', 'سكر', 'حليب', 'زيت', 'فانيلا'],
+        dishSVG: `<ellipse cx="200" cy="180" rx="150" ry="40" fill="#FFF" stroke="#FF69B4" stroke-width="3" />
+                  <rect x="80" y="100" width="240" height="80" rx="20" fill="#FFB6C1" stroke="#FF69B4" stroke-width="3" />
+                  <path d="M 80 120 Q 100 140 120 120 Q 140 140 160 120 Q 180 140 200 120 Q 220 140 240 120 Q 260 140 280 120 Q 300 140 320 120" fill="none" stroke="#FFF" stroke-width="5" />
+                  <circle cx="150" cy="80" r="10" fill="#FF6B6B" />
+                  <circle cx="200" cy="70" r="10" fill="#FF6B6B" />
+                  <circle cx="250" cy="80" r="10" fill="#FF6B6B" />`
+    },
+    pizza: {
+        name: 'بيتزا',
+        ingredients: ['عجين', 'جبن', 'طماطم', 'زيتون', 'فلفل', 'لحم'],
+        dishSVG: `<ellipse cx="200" cy="180" rx="150" ry="40" fill="#FFF" stroke="#FF69B4" stroke-width="3" />
+                  <circle cx="200" cy="120" r="100" fill="#FFD700" stroke="#FFA500" stroke-width="4" />
+                  <circle cx="200" cy="120" r="80" fill="#FF6B6B" />
+                  <circle cx="160" cy="100" r="15" fill="#FF0000" />
+                  <circle cx="240" cy="100" r="15" fill="#FF0000" />
+                  <circle cx="200" cy="140" r="15" fill="#FF0000" />
+                  <circle cx="170" cy="150" r="8" fill="#000" />
+                  <circle cx="230" cy="150" r="8" fill="#000" />`
+    },
+    juice: {
+        name: 'عصير',
+        ingredients: ['برتقال', 'تفاح', 'سكر', 'ماء', 'ثلج', 'ليمون'],
+        dishSVG: `<ellipse cx="200" cy="180" rx="150" ry="40" fill="#FFF" stroke="#FF69B4" stroke-width="3" />
+                  <path d="M 130 100 L 270 100 L 250 180 L 150 180 Z" fill="#FFA500" stroke="#FF8C00" stroke-width="3" />
+                  <rect x="140" y="80" width="120" height="20" rx="10" fill="#FFD700" />
+                  <rect x="180" y="40" width="10" height="80" fill="#FF0000" transform="rotate(20 185 80)" />
+                  <circle cx="200" cy="120" r="30" fill="#FF8C00" opacity="0.5" />`
+    }
+};
+
+const ingredientIcons = {
+    'طحين': '🌾', 'بيض': '🥚', 'سكر': '🍬', 'حليب': '🥛', 'زيت': '🫒', 'فانيلا': '🍦',
+    'عجين': '🍞', 'جبن': '🧀', 'طماطم': '🍅', 'زيتون': '🫒', 'فلفل': '🌶️', 'لحم': '🥩',
+    'برتقال': '🍊', 'تفاح': '🍎', 'ماء': '💧', 'ثلج': '🧊', 'ليمون': '🍋'
+};
+
+function selectRecipe(recipe) {
+    currentRecipe = recipe;
+    document.querySelectorAll('.recipe-card').forEach(c => c.classList.remove('active'));
+    event.target.closest('.recipe-card').classList.add('active');
+    selectedIngredients = [];
+    document.getElementById('bowl-contents').innerHTML = '';
+    document.getElementById('result-dish').style.display = 'none';
+    document.getElementById('cook-btn').disabled = true;
+    document.getElementById('cooking-status').innerText = 'اختاري المكونات أولاً';
+    renderIngredients();
+    confetti({ particleCount: 30, spread: 40, origin: { y: 0.6 } });
+}
+
+function renderIngredients() {
+    const panel = document.getElementById('ingredients-panel');
+    panel.innerHTML = '';
+    recipes[currentRecipe].ingredients.forEach(ing => {
+        const btn = document.createElement('div');
+        btn.className = 'ingredient-btn';
+        btn.onclick = () => toggleIngredient(btn, ing);
+        btn.innerHTML = `<div class="ingredient-icon">${ingredientIcons[ing] || '🍴'}</div><span>${ing}</span>`;
+        panel.appendChild(btn);
+    });
+}
+
+function toggleIngredient(btn, ing) {
+    if (btn.classList.contains('selected')) {
+        btn.classList.remove('selected');
+        selectedIngredients = selectedIngredients.filter(i => i !== ing);
+        // إزالة من الوعاء
+        const bowlContents = document.getElementById('bowl-contents');
+        const items = bowlContents.querySelectorAll(`[data-ing="${ing}"]`);
+        items.forEach(i => i.remove());
+    } else {
+        btn.classList.add('selected');
+        selectedIngredients.push(ing);
+        // إضافة للوعاء
+        const bowlContents = document.getElementById('bowl-contents');
+        const el = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        el.setAttribute('cx', 100 + Math.random() * 200);
+        el.setAttribute('cy', 130 + Math.random() * 30);
+        el.setAttribute('r', 15);
+        el.setAttribute('fill', getIngredientColor(ing));
+        el.setAttribute('data-ing', ing);
+        bowlContents.appendChild(el);
+    }
+    
+    const required = recipes[currentRecipe].ingredients.length;
+    document.getElementById('cook-btn').disabled = selectedIngredients.length < required;
+    document.getElementById('cooking-status').innerText = selectedIngredients.length < required ? `تحتاجين ${required - selectedIngredients.length} مكونات إضافية` : 'كل المكونات جاهزة! اطبخي الآن!';
+}
+
+function getIngredientColor(ing) {
+    const colors = {
+        'طحين': '#F5DEB3', 'بيض': '#FFD700', 'سكر': '#FFFFFF', 'حليب': '#FFFACD', 'زيت': '#FFD700', 'فانيلا': '#FFE4E1',
+        'عجين': '#F5DEB3', 'جبن': '#FFD700', 'طماطم': '#FF6347', 'زيتون': '#556B2F', 'فلفل': '#FF4500', 'لحم': '#8B0000',
+        'برتقال': '#FFA500', 'تفاح': '#FF0000', 'ماء': '#87CEEB', 'ثلج': '#E0FFFF', 'ليمون': '#FFFF00'
+    };
+    return colors[ing] || '#CCC';
+}
+
+function cookDish() {
+    document.getElementById('cooking-status').innerText = 'جاري الطبخ... 👩‍🍳';
+    document.getElementById('cook-btn').disabled = true;
+    
+    setTimeout(() => {
+        document.getElementById('cooking-status').innerText = 'جاهز! 🎉';
+        const resultDiv = document.getElementById('result-dish');
+        resultDiv.style.display = 'flex';
+        document.getElementById('dish-svg').innerHTML = recipes[currentRecipe].dishSVG;
+        document.getElementById('dish-title').innerText = `🎉 ${recipes[currentRecipe].name} جاهزة! 🎉`;
+        confetti({ particleCount: 200, spread: 120, origin: { y: 0.6 }, colors: ['#FFB6C1', '#FFD700', '#FF69B4'] });
+    }, 2000);
+}
+
+window.onload = () => {
+    renderIngredients();
+};
+</script>
+</body>
+</html>

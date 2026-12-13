@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+<style>
+:root { 
+    --melody-pink: #FFB6C1; --melody-dark-pink: #FF69B4; --melody-light-pink: #FFF0F5; 
+    --melody-text: #5C3A4D; --melody-gold: #FFD700; --melody-purple: #DDA0DD; 
+    --melody-blue: #87CEEB; --melody-green: #90EE90;
+    --font-main: 'Cairo', sans-serif; --shadow-cute: 0 10px 25px rgba(255, 105, 180, 0.3); 
+}
+* { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
+body, html { width: 100%; height: 100%; overflow-y: auto; overflow-x: hidden; font-family: var(--font-main); background: transparent; color: var(--melody-text); scroll-behavior: smooth; }
+::-webkit-scrollbar { width: 10px; }
+::-webkit-scrollbar-track { background: #FFF0F5; }
+::-webkit-scrollbar-thumb { background: var(--melody-pink); border-radius: 10px; }
+::-webkit-scrollbar-thumb:hover { background: var(--melody-dark-pink); }
+.scroll-wrapper { width: 100%; min-height: 100%; display: flex; flex-direction: column; align-items: center; padding: 20px; padding-bottom: 80px; position: relative; z-index: 10; }
+.header-title { text-align: center; margin-top: 10px; margin-bottom: 20px; z-index: 10; animation: bounceIn 0.8s; }
+@keyframes bounceIn { 0% { transform: scale(0.5); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+.header-title h1 { font-size: 2.2rem; color: var(--melody-dark-pink); text-shadow: 2px 2px 0px #fff, 0 0 20px rgba(255,105,180,0.5); background: rgba(255, 255, 255, 0.9); display: inline-block; padding: 10px 40px; border-radius: 30px; border: 3px dashed var(--melody-pink); animation: floatSoft 4s ease-in-out infinite; }
+@keyframes floatSoft { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+.header-title p { font-size: 1.1rem; color: var(--melody-text); margin-top: 15px; font-weight: bold; background: rgba(255,255,255,0.8); padding: 5px 15px; border-radius: 10px; display: inline-block;}
+
+.videos-container { background: linear-gradient(135deg, #FFF0F5, #FFB6C1); border: 4px solid var(--melody-dark-pink); border-radius: 25px; padding: 30px 20px; width: 100%; max-width: 1000px; box-shadow: var(--shadow-cute); display: flex; flex-direction: column; align-items: center; min-height: 600px; }
+
+/* شاشة السينما */
+.cinema-screen { position: relative; width: 100%; max-width: 700px; height: 400px; background: #000; border: 10px solid var(--melody-gold); border-radius: 20px; margin-bottom: 20px; overflow: hidden; box-shadow: 0 0 40px rgba(255,215,0,0.5); }
+.cinema-screen .curtain { position: absolute; top: 0; width: 50%; height: 100%; background: linear-gradient(to right, #8B0000, #FF0000, #8B0000); z-index: 10; transition: transform 1s; }
+.cinema-screen .curtain.left { left: 0; }
+.cinema-screen .curtain.right { right: 0; }
+.cinema-screen .curtain.open.left { transform: translateX(-100%); }
+.cinema-screen .curtain.open.right { transform: translateX(100%); }
+.cinema-screen .screen-content { width: 100%; height: 100%; display: flex; justify-content: center; align-items: center; background: #111; color: #fff; font-size: 1.5rem; font-weight: bold; text-align: center; padding: 20px; }
+.cinema-screen .screen-content .video-placeholder { font-size: 4rem; }
+
+/* أزرار التحكم */
+.controls { display: flex; gap: 15px; margin-bottom: 20px; flex-wrap: wrap; justify-content: center; }
+.control-btn { background: var(--melody-dark-pink); color: #fff; border: 3px solid #fff; padding: 10px 25px; border-radius: 20px; font-weight: bold; cursor: pointer; font-family: var(--font-main); font-size: 1rem; transition: 0.3s; }
+.control-btn:hover { transform: scale(1.05); background: #FF1493; }
+
+/* قائمة الأفلام */
+.movies-list { display: flex; gap: 15px; flex-wrap: wrap; justify-content: center; margin-bottom: 20px; }
+.movie-card { background: #fff; border: 3px solid var(--melody-pink); border-radius: 15px; padding: 15px; text-align: center; cursor: pointer; transition: 0.3s; width: 150px; }
+.movie-card:hover { transform: translateY(-5px) scale(1.05); border-color: var(--melody-dark-pink); }
+.movie-card .movie-icon { font-size: 2.5rem; }
+.movie-card h4 { color: var(--melody-dark-pink); margin-top: 5px; font-size: 0.9rem; }
+
+/* تعليقات */
+.comments-section { width: 100%; max-width: 700px; background: #fff; border: 3px solid var(--melody-pink); border-radius: 20px; padding: 20px; margin-top: 20px; }
+.comments-section h3 { color: var(--melody-dark-pink); margin-bottom: 15px; }
+.comment-form { display: flex; gap: 10px; margin-bottom: 15px; }
+.comment-form input { flex: 1; padding: 10px; border: 2px solid var(--melody-pink); border-radius: 10px; font-family: var(--font-main); outline: none; }
+.comment-form button { background: var(--melody-dark-pink); color: #fff; border: none; padding: 10px 20px; border-radius: 10px; font-weight: bold; cursor: pointer; font-family: var(--font-main); }
+.comment-list { display: flex; flex-direction: column; gap: 10px; }
+.comment-item { background: var(--melody-light-pink); padding: 10px 15px; border-radius: 10px; border-right: 4px solid var(--melody-dark-pink); font-size: 0.9rem; }
+
+@media (max-width: 768px) {
+    .header-title h1 { font-size: 1.6rem; }
+    .cinema-screen { height: 250px; }
+}
+</style>
+</head>
+<body>
+
+<div class="scroll-wrapper">
+    <div class="header-title">
+        <h1>🎬 غرفة الفيديوهات 🎬</h1>
+        <p>قاعة السينما: استمتعي بأحلى المقاطع</p>
+    </div>
+
+    <div class="videos-container">
+        <!-- شاشة السينما -->
+        <div class="cinema-screen">
+            <div class="curtain left" id="curtain-left"></div>
+            <div class="curtain right" id="curtain-right"></div>
+            <div class="screen-content" id="screen-content">
+                <div class="video-placeholder">🎬<br>اضغطي "ابدئي العرض"</div>
+            </div>
+        </div>
+
+        <!-- أزرار التحكم -->
+        <div class="controls">
+            <button class="control-btn" onclick="startShow()">▶️ ابدئي العرض</button>
+            <button class="control-btn" onclick="stopShow()">⏹️ إيقاف</button>
+        </div>
+
+        <!-- قائمة الأفلام -->
+        <div class="movies-list" id="movies-list"></div>
+
+        <!-- تعليقات -->
+        <div class="comments-section">
+            <h3>💬 تعليقات</h3>
+            <div class="comment-form">
+                <input type="text" id="comment-input" placeholder="اكتبي تعليقك...">
+                <button onclick="addComment()">أضيفي</button>
+            </div>
+            <div class="comment-list" id="comment-list"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+const movies = [
+    { id: 1, name: 'فيلم الضحك', icon: '😂', content: '😂😂😂<br>فيلم يخليك تضحكين من القلب!' },
+    { id: 2, name: 'فيلم الحب', icon: '❤️', content: '❤️❤️❤️<br>فيلم رومانسي حلو!' },
+    { id: 3, name: 'فيلم المغامرات', icon: '🚀', content: '🚀🚀🚀<br>فيلم مغامرات مشوق!' },
+    { id: 4, name: 'فيلم الأصدقاء', icon: '👥', content: '👥👥👥<br>فيلم عن الصداقة الحلوة!' }
+];
+
+let comments = JSON.parse(localStorage.getItem('videos_comments')) || [];
+let currentMovie = null;
+
+function renderMovies() {
+    const list = document.getElementById('movies-list');
+    list.innerHTML = '';
+    movies.forEach(m => {
+        const card = document.createElement('div');
+        card.className = 'movie-card';
+        card.onclick = () => selectMovie(m);
+        card.innerHTML = `<div class="movie-icon">${m.icon}</div><h4>${m.name}</h4>`;
+        list.appendChild(card);
+    });
+}
+
+function selectMovie(movie) {
+    currentMovie = movie;
+    document.getElementById('screen-content').innerHTML = movie.content;
+    confetti({ particleCount: 50, spread: 60, origin: { y: 0.6 } });
+}
+
+function startShow() {
+    document.getElementById('curtain-left').classList.add('open');
+    document.getElementById('curtain-right').classList.add('open');
+    if (currentMovie) {
+        document.getElementById('screen-content').innerHTML = currentMovie.content;
+    } else {
+        document.getElementById('screen-content').innerHTML = '🎬<br>اختاري فيلم من القائمة!';
+    }
+    confetti({ particleCount: 100, spread: 80, origin: { y: 0.6 } });
+}
+
+function stopShow() {
+    document.getElementById('curtain-left').classList.remove('open');
+    document.getElementById('curtain-right').classList.remove('open');
+    document.getElementById('screen-content').innerHTML = '🎬<br>اضغطي "ابدئي العرض"';
+}
+
+function addComment() {
+    const input = document.getElementById('comment-input');
+    const text = input.value.trim();
+    if (text === '') return;
+    comments.push(text);
+    localStorage.setItem('videos_comments', JSON.stringify(comments));
+    input.value = '';
+    renderComments();
+    confetti({ particleCount: 30, spread: 40, origin: { y: 0.6 } });
+}
+
+function renderComments() {
+    const list = document.getElementById('comment-list');
+    list.innerHTML = '';
+    comments.forEach(c => {
+        const item = document.createElement('div');
+        item.className = 'comment-item';
+        item.innerText = c;
+        list.appendChild(item);
+    });
+}
+
+window.onload = () => {
+    renderMovies();
+    renderComments();
+};
+</script>
+</body>
+</html>
