@@ -21,91 +21,6 @@
 * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
 body, html { width: 100%; height: 100%; overflow: hidden; font-family: var(--font-main); background-color: var(--melody-light-pink); color: var(--melody-text); cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'><circle cx='16' cy='16' r='8' fill='%23FF69B4' opacity='0.8'/></svg>") 16 16, auto; }
 
-/* 0. شاشة كلمة السر */
-#password-screen {
-    position: absolute;
-    width: 100%; height: 100%;
-    background: linear-gradient(135deg, #FFB6C1, #FFC0CB, #FFF0F5);
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    z-index: 20000;
-    padding: 20px;
-    transition: opacity 0.5s ease;
-}
-.password-box {
-    background: rgba(255, 255, 255, 0.95);
-    border: 4px solid var(--melody-dark-pink);
-    border-radius: 30px;
-    padding: 40px 30px;
-    text-align: center;
-    box-shadow: 0 15px 35px rgba(255, 105, 180, 0.4), inset 0 0 20px rgba(255, 182, 193, 0.5);
-    max-width: 450px;
-    width: 100%;
-    position: relative;
-    animation: bounceIn 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55);
-}
-.password-box h2 {
-    font-size: 1.8rem;
-    color: var(--melody-dark-pink);
-    margin-bottom: 20px;
-    text-shadow: 2px 2px 0px #fff;
-}
-.password-box p {
-    font-size: 1rem;
-    color: var(--melody-text);
-    margin-bottom: 20px;
-    font-weight: bold;
-}
-.password-input {
-    width: 100%;
-    padding: 15px;
-    border: 3px solid var(--melody-pink);
-    border-radius: 15px;
-    font-family: var(--font-main);
-    font-size: 1.2rem;
-    text-align: center;
-    color: var(--melody-text);
-    outline: none;
-    margin-bottom: 20px;
-    letter-spacing: 2px;
-}
-.password-input:focus {
-    border-color: var(--melody-dark-pink);
-    box-shadow: 0 0 10px rgba(255, 105, 180, 0.5);
-}
-.password-btn {
-    background: linear-gradient(180deg, #FFB6C1, #FF69B4);
-    border: 3px solid #fff;
-    color: #fff;
-    padding: 12px 35px;
-    border-radius: 50px;
-    font-size: 1.2rem;
-    font-weight: bold;
-    font-family: var(--font-main);
-    cursor: pointer;
-    box-shadow: 0 5px 15px rgba(255, 105, 180, 0.4);
-    transition: all 0.3s;
-    text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
-}
-.password-btn:hover {
-    transform: scale(1.1) translateY(-3px);
-    box-shadow: 0 10px 25px rgba(255, 105, 180, 0.6);
-    background: linear-gradient(180deg, #FF69B4, #FF1493);
-}
-.password-error {
-    color: #ff3333;
-    font-size: 1rem;
-    font-weight: bold;
-    margin-top: 15px;
-    display: none;
-}
-.password-hint {
-    font-size: 0.85rem;
-    color: #888;
-    margin-top: 15px;
-}
-
 /* 1. شاشة البداية */
 #intro-screen { position: absolute; width: 100%; height: 100%; background: linear-gradient(135deg, #FFB6C1, #FFC0CB, #FFF0F5); display: flex; justify-content: center; align-items: center; z-index: 10000; padding: 20px; transition: opacity 0.5s ease; }
 .intro-box { background: rgba(255, 255, 255, 0.95); border: 4px solid var(--melody-dark-pink); border-radius: 30px; padding: 40px 30px; text-align: center; box-shadow: 0 15px 35px rgba(255, 105, 180, 0.4), inset 0 0 20px rgba(255, 182, 193, 0.5); max-width: 500px; width: 100%; position: relative; animation: bounceIn 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55); }
@@ -178,7 +93,7 @@ body, html { width: 100%; height: 100%; overflow: hidden; font-family: var(--fon
 @keyframes spinMusic { 100% { transform: rotate(360deg); } }
 
 /* Iframe للغرف (SPA) */
-#room-iframe { position: fixed; top: 0; left: 0; width: 100%; height: 100%; border: none; z-index: 5000; background: transparent; opacity: 0; pointer-events: none; transition: opacity 0.5s ease; overflow: auto; }
+#room-iframe { position: fixed; top: 0; left: 0; width: 100%; height: 100%; border: none; z-index: 5000; background: transparent; opacity: 0; pointer-events: none; transition: opacity 0.5s ease; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; }
 #room-iframe.active { opacity: 1; pointer-events: auto; }
 .close-room-btn { position: fixed; top: 20px; right: 20px; width: 50px; height: 50px; background: #ff3333; color: #fff; border: 3px solid #fff; border-radius: 50%; font-size: 1.5rem; font-weight: bold; cursor: pointer; z-index: 6000; display: none; justify-content: center; align-items: center; box-shadow: 0 5px 15px rgba(0,0,0,0.3); transition: 0.3s; }
 .close-room-btn:hover { transform: scale(1.1) rotate(90deg); }
@@ -197,7 +112,6 @@ body, html { width: 100%; height: 100%; overflow: hidden; font-family: var(--fon
     .cute-btn { font-size: 1.1rem; padding: 10px 25px; }
     .greetings-grid { grid-template-columns: 1fr; }
     .rooms-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
-    .password-box h2 { font-size: 1.4rem; }
 }
 </style>
 </head>
@@ -210,30 +124,8 @@ body, html { width: 100%; height: 100%; overflow: hidden; font-family: var(--fon
 <iframe id="room-iframe" src=""></iframe>
 <button class="close-room-btn" id="close-room-btn" onclick="closeRoom()">×</button>
 
-<!-- 0. شاشة كلمة السر -->
-<div id="password-screen">
-    <div class="password-box">
-        <svg class="melody-svg-top" viewBox="0 0 100 100">
-            <ellipse cx="50" cy="55" rx="35" ry="30" fill="#FFF" stroke="#FF69B4" stroke-width="2"/>
-            <ellipse cx="30" cy="20" rx="12" ry="25" fill="#FFF" stroke="#FF69B4" stroke-width="2" transform="rotate(-15 30 20)"/>
-            <ellipse cx="70" cy="20" rx="12" ry="25" fill="#FFF" stroke="#FF69B4" stroke-width="2" transform="rotate(15 70 20)"/>
-            <circle cx="35" cy="55" r="4" fill="#000"/><circle cx="65" cy="55" r="4" fill="#000"/>
-            <ellipse cx="50" cy="60" rx="4" ry="3" fill="#FFB6C1"/>
-            <path d="M 50 25 Q 30 10 20 30 Q 30 40 50 25 Z" fill="#FF69B4" stroke="#FF1493" stroke-width="2"/>
-            <path d="M 50 25 Q 70 10 80 30 Q 70 40 50 25 Z" fill="#FF69B4" stroke="#FF1493" stroke-width="2"/>
-            <circle cx="50" cy="25" r="4" fill="#FF1493"/>
-        </svg>
-        <h2>🔐 قصر حوراء السري</h2>
-        <p>اكتبي كلمة السر عشان تدخلين</p>
-        <input type="text" class="password-input" id="password-input" placeholder="****/**/**" maxlength="10">
-        <button class="password-btn" onclick="checkPassword()">دخول 🎀</button>
-        <p class="password-error" id="password-error">❌ كلمة السر غلط، حاولي مرة ثانية!</p>
-        <p class="password-hint">تلميح: تاريخ ميلاد حوراء</p>
-    </div>
-</div>
-
 <!-- 1. شاشة الأسئلة -->
-<div id="intro-screen" style="display: none;">
+<div id="intro-screen">
     <div class="intro-box">
         <svg class="melody-svg-top" viewBox="0 0 100 100">
             <ellipse cx="50" cy="55" rx="35" ry="30" fill="#FFF" stroke="#FF69B4" stroke-width="2"/>
@@ -317,30 +209,6 @@ body, html { width: 100%; height: 100%; overflow: hidden; font-family: var(--fon
 </div>
 
 <script>
-// 0. كلمة السر
-function checkPassword() {
-    const input = document.getElementById('password-input').value.trim();
-    const error = document.getElementById('password-error');
-    const correctPassword = '2011/11/28';
-    
-    if (input === correctPassword) {
-        document.getElementById('password-screen').style.opacity = '0';
-        setTimeout(() => {
-            document.getElementById('password-screen').style.display = 'none';
-            document.getElementById('intro-screen').style.display = 'flex';
-        }, 500);
-        confetti({ particleCount: 100, spread: 80, origin: { y: 0.6 }, colors: ['#FFB6C1', '#FF69B4', '#FFFFFF'] });
-    } else {
-        error.style.display = 'block';
-        setTimeout(() => { error.style.display = 'none'; }, 3000);
-    }
-}
-
-// اضغط Enter للدخول
-document.getElementById('password-input').addEventListener('keypress', function(e) {
-    if (e.key === 'Enter') checkPassword();
-});
-
 // 1. الأسئلة
 function answerYes() { document.getElementById('question-1').style.display = 'none'; document.getElementById('msg-yes').style.display = 'block'; createHearts(20); }
 function answerNo() { document.getElementById('question-1').style.display = 'none'; document.getElementById('msg-no').style.display = 'block'; }
